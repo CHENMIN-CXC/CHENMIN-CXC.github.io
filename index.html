@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta property="og:title" content="课堂互动答题_极限与配合"><meta property="og:image" content="https://lf3-static.bytednsdoc.com/obj/eden-cn/ylcylz_fsph_ryhs/ljhwZthlaukjlkulzlp/feisuda/avatar/2.svg"><link rel="icon" href="https://lf3-static.bytednsdoc.com/obj/eden-cn/ylcylz_fsph_ryhs/ljhwZthlaukjlkulzlp/feisuda/avatar/2.svg"><script type="application/json" id="__srcmap">{"gen":"2096e373","file":"index.html","entries":[]}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171C21">
+<title>极限与配合 · 随堂闯关 | 课堂互动答题</title>
+<!--
+  ============================================================================
+  课堂互动答题（单文件离线版 · 大屏 + 手机独立作答 · 填空题）
+  ----------------------------------------------------------------------------
+  · 使用方法：双击本文件用浏览器打开即可，无需服务器、数据库或联网。
+  · 换题方法：只改下方 <script> 里「2. 题库 QUESTIONS」数组，其余不用动。
+  · 题型说明：填空题。给出孔/轴的极限偏差（或极限尺寸），学生依次填写：
+              尺寸公差 T → 公差等级 → 公差带代号（含基本偏差代号）。
+              顶部有题号导航，可任意跳题；未提交的题也可以先跳过。
+  · 计分方式：所有空平均分配 QUIZ_CONFIG.totalScore 分（默认满分 100，30 空 → 每空约 3.33 分）。
+  · 大屏端：所有视图右侧常驻二维码；窄屏时点顶部「扫码参与」按钮弹出二维码。
+            手机扫码须通过网址访问，本地 file:// 打开时请在二维码卡片里粘贴本页面的在线网址。
+  · 手机端：竖屏自适应，每题提交后立即显示每个空的对错与解析，结束后显示
+            总分 / 用时 / 评价；榜单由主持人根据学生截图手动录入。
+  ============================================================================
+-->
+<style>
+/* ==========================================================================
+   0. 基础变量与重置（简约工业风：水泥灰底 + 石墨黑 + 安全黄）
+   ========================================================================== */
+:root{
+  --bg:#E8EBEE;
+  --panel:#FFFFFF;
+  --ink:#14181C;
+  --ink-2:#39434C;
+  --muted:#5E6A75;
+  --line:#CDD3D9;
+  --line-2:#E3E7EB;
+  --line-strong:#9BA6B0;
+  --steel:#171C21;
+  --steel-2:#232A31;
+  --amber:#F2A900;
+  --amber-2:#FFBE2E;
+  --amber-dark:#A87500;
+  --ok:#1B7A4F;
+  --ok-bg:#E9F5EF;
+  --bad:#BE3A2D;
+  --bad-bg:#FBEDEA;
+  --radius:4px;
+  --font-sans:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+[hidden]{display:none !important;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  min-height:100vh;
+  font-family:var(--font-sans);
+  color:var(--ink);
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(20,24,28,.042) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20,24,28,.042) 1px, transparent 1px);
+  background-size:40px 40px;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+button,input{font-family:inherit;}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.mono{font-family:var(--font-mono);}
+::selection{background:var(--amber);color:var(--ink);}
+:focus-visible{outline:3px solid rgba(20,24,28,.32);outline-offset:2px;}
+
+/* ==========================================================================
+   1. 顶部栏（吸顶）
+   ========================================================================== */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(232,235,238,.93);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.hazard{
+  height:6px;
+  background:repeating-linear-gradient(-45deg,var(--amber) 0 10px,var(--ink) 10px 20px);
+}
+.topbar-inner{
+  max-width:1440px;margin:0 auto;padding:13px 32px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;}
+.brand-mark{flex:none;width:42px;height:42px;display:block;border:1px solid var(--ink);}
+.brand-mark svg{display:block;width:100%;height:100%;}
+.brand-text{min-width:0;display:flex;flex-direction:column;gap:3px;}
+.brand-text b{font-size:19px;font-weight:900;letter-spacing:.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand-text i{font-style:normal;font:500 10px/1 var(--font-mono);letter-spacing:2px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.top-meta{display:flex;align-items:center;gap:8px;flex:none;}
+.meta-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  height:32px;padding:0 11px;background:#fff;border:1px solid var(--line);border-radius:2px;font-size:12.5px;
+}
+.meta-pill i{font-style:normal;color:var(--muted);}
+.meta-pill b{font-weight:800;font-family:var(--font-mono);font-size:12.5px;}
+
+/* ==========================================================================
+   2. 页面骨架：主内容 + 右侧常驻二维码
+   ========================================================================== */
+.app{
+  max-width:1440px;margin:0 auto;padding:26px 32px 44px;
+  display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:32px;align-items:start;
+}
+.main{min-width:0;}
+.view{display:none;}
+.view.active{display:block;animation:fadeUp .28s ease both;}
+.side{position:sticky;top:94px;}
+
+/* 通用小标题 */
+.eyebrow{
+  display:flex;align-items:center;gap:10px;
+  font:600 12px/1.3 var(--font-mono);letter-spacing:2.5px;color:var(--ink-2);text-transform:uppercase;
+}
+.eyebrow .sq{flex:none;width:10px;height:10px;background:var(--amber);border:1px solid var(--ink);}
+
+/* 通用按钮 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:48px;padding:0 20px;
+  font-size:16px;font-weight:700;line-height:1;color:var(--ink);
+  background:#fff;border:1.5px solid var(--ink);border-radius:3px;cursor:pointer;white-space:nowrap;
+  transition:transform .12s ease,box-shadow .12s ease,background .15s ease,color .15s ease,opacity .15s ease;
+}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink);}
+.btn:active:not(:disabled){transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
+.btn:disabled{opacity:.36;cursor:not-allowed;box-shadow:none;transform:none;}
+.btn-primary{background:var(--amber);}
+.btn-primary:hover:not(:disabled){background:var(--amber-2);}
+.btn-ghost{background:#fff;}
+.btn-xl{width:100%;height:64px;font-size:20px;letter-spacing:1px;}
+.btn-lg{height:54px;padding:0 24px;font-size:17px;}
+.link-btn{
+  background:none;border:0;padding:6px 2px;color:var(--muted);font-size:13px;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.link-btn:hover{color:var(--ink);}
+.link-btn.danger{color:var(--bad);}
+.link-btn.light{color:#9AA7B3;}
+
+/* ==========================================================================
+   3. 首页
+   ========================================================================== */
+.hero{max-width:100%;}
+.hero-title{
+  margin:14px 0 18px;font-size:clamp(40px,5.4vw,72px);font-weight:900;
+  line-height:1.05;letter-spacing:-1.5px;color:var(--ink);
+}
+.hero-title .ht-main,.hero-title .ht-accent{display:block;}
+.hero-title .ht-accent{position:relative;isolation:isolate;display:inline-block;}
+.hero-title .ht-accent::after{
+  content:"";position:absolute;left:-3px;right:-3px;bottom:.08em;height:.26em;background:var(--amber);z-index:-1;
+}
+.hero-lead{max-width:640px;font-size:17px;line-height:1.75;color:var(--ink-2);}
+
+/* 规格信息条 */
+.spec{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  margin:26px 0 28px;background:rgba(255,255,255,.6);
+  border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
+}
+.spec-cell{display:flex;flex-direction:column;gap:7px;padding:13px 18px 14px;border-left:1px solid var(--line);min-width:0;}
+.spec-cell:first-child{border-left:0;}
+.spec-k{font:500 10.5px/1.2 var(--font-mono);letter-spacing:1px;color:var(--muted);white-space:nowrap;}
+.spec-v{font:800 30px/1 var(--font-mono);color:var(--ink);white-space:nowrap;}
+.spec-v small{font-family:var(--font-sans);font-size:13px;font-weight:600;color:var(--muted);margin-left:4px;}
+.spec-v.spec-v-sm{font-family:var(--font-sans);font-size:20px;font-weight:800;line-height:30px;}
+
+.home-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(272px,.8fr);gap:22px;align-items:stretch;}
+.steps{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px 22px;
+}
+.steps::before{content:"";position:absolute;top:-2px;left:-2px;width:14px;height:14px;border:2px solid var(--ink);border-right:0;border-bottom:0;}
+.steps h3{display:flex;align-items:baseline;gap:10px;font-size:17px;font-weight:900;margin-bottom:14px;}
+.steps h3 i{font-style:normal;font:500 10px/1 var(--font-mono);letter-spacing:1.5px;color:var(--muted);}
+.steps ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;}
+.steps li{display:flex;gap:11px;align-items:flex-start;}
+.step-no{flex:none;margin-top:2px;padding:5px 6px;background:var(--ink);color:var(--amber);font:700 11px/1 var(--font-mono);border-radius:2px;letter-spacing:.5px;}
+.steps li div{min-width:0;}
+.steps li b{display:block;font-size:15.5px;font-weight:800;margin-bottom:3px;}
+.steps li p{font-size:13px;line-height:1.65;color:var(--muted);}
+
+.start-box{
+  position:relative;overflow:hidden;background:var(--steel);color:#fff;border-radius:var(--radius);
+  padding:24px 22px 20px;display:flex;flex-direction:column;gap:12px;border:1px solid #000;
+  box-shadow:6px 6px 0 rgba(20,24,28,.12);
+}
+.start-box::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:repeating-linear-gradient(-45deg,var(--amber) 0 8px,transparent 8px 16px);
+}
+.start-ready{display:flex;justify-content:space-between;gap:8px;font:600 10.5px/1 var(--font-mono);letter-spacing:1.5px;color:var(--amber);}
+.start-ready span:last-child{color:#7C8995;}
+.start-note{font-size:13px;line-height:1.7;color:#B9C3CC;}
+.start-box .btn-ghost{background:transparent;color:#fff;border-color:#56626D;}
+.start-box .btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.06);box-shadow:3px 3px 0 rgba(255,255,255,.7);}
+.start-box .btn-ghost:disabled{opacity:.35;}
+.start-sub{display:flex;align-items:center;justify-content:center;gap:12px;}
+.kbd-hint{font-size:12px;line-height:1.55;color:#8C99A5;}
+.start-box .kbd-hint{margin-top:2px;}
+
+/* ==========================================================================
+   4. 答题页（填空题）
+   ========================================================================== */
+.quiz-head{display:flex;align-items:center;gap:16px;margin-bottom:16px;}
+.quiz-count{display:flex;align-items:baseline;gap:5px;white-space:nowrap;font-family:var(--font-mono);}
+.quiz-count #qNow{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px;}
+.quiz-count i{font-style:normal;font-size:17px;color:var(--muted);}
+.quiz-count #qAll{font-size:16px;color:var(--muted);font-weight:600;}
+.quiz-count em{font-style:normal;font-size:10px;letter-spacing:2px;color:var(--muted);margin-left:5px;}
+.seg-bar{flex:1;display:flex;gap:5px;min-width:60px;}
+.seg{flex:1;height:7px;background:#D2D8DE;border-radius:1px;transition:background .25s ease;}
+.seg.ok{background:var(--ok);}
+.seg.bad{background:var(--bad);}
+.seg.cur{background:var(--amber);box-shadow:0 0 0 2px rgba(242,169,0,.28);}
+.timer-box{
+  display:flex;align-items:center;gap:6px;padding:7px 12px;background:#fff;border:1px solid var(--line);
+  border-radius:3px;font-size:15px;font-weight:700;white-space:nowrap;
+}
+.timer-box svg{width:15px;height:15px;flex:none;}
+
+/* 题号导航：可点击任意题号跳着做（白=未提交 绿=全对 黄=部分对 红=有错） */
+.q-nav{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:960px;margin-bottom:14px;}
+.q-nav button{
+  position:relative;height:42px;padding:0;background:#fff;border:1.5px solid var(--line-strong);
+  border-radius:2px;font:800 15px/1 var(--font-mono);color:var(--ink);cursor:pointer;
+  transition:transform .12s ease,border-color .12s ease,background .12s ease,color .12s ease;
+}
+.q-nav button:hover{transform:translateY(-1px);border-color:var(--ink);}
+.q-nav button.cur{outline:2px solid var(--ink);outline-offset:2px;}
+.q-nav button.ok{background:var(--ok);border-color:var(--ok);color:#fff;}
+.q-nav button.mid{background:#FFF3CF;border-color:var(--amber-dark);color:var(--ink);}
+.q-nav button.bad{background:var(--bad);border-color:var(--bad);color:#fff;}
+.q-nav-legend{display:flex;flex-wrap:wrap;gap:6px 14px;max-width:960px;margin:-6px 0 14px;font-size:12px;color:var(--muted);}
+.q-nav-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.q-nav-legend i{flex:none;width:10px;height:10px;border-radius:1px;border:1px solid var(--line-strong);background:#fff;}
+.q-nav-legend i.lg-ok{background:var(--ok);border-color:var(--ok);}
+.q-nav-legend i.lg-mid{background:#FFF3CF;border-color:var(--amber-dark);}
+.q-nav-legend i.lg-bad{background:var(--bad);border-color:var(--bad);}
+
+.q-card{
+  position:relative;max-width:960px;padding:28px 30px 24px;background:#fff;
+  border:1px solid var(--line-strong);border-radius:var(--radius);
+}
+.q-card::before,.q-card::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--ink);pointer-events:none;}
+.q-card::before{top:-2px;left:-2px;border-right:0;border-bottom:0;}
+.q-card::after{bottom:-2px;right:-2px;border-left:0;border-top:0;}
+.q-meta{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.q-type{padding:5px 10px;background:var(--ink);color:var(--amber);font-size:12.5px;font-weight:700;letter-spacing:1px;border-radius:2px;}
+.q-tag{padding:4px 10px;background:var(--bg);border:1px solid var(--line-strong);color:var(--ink-2);font-size:12.5px;border-radius:2px;}
+.q-pts{margin-left:auto;font:700 12.5px/1.3 var(--font-mono);color:var(--muted);white-space:nowrap;}
+.q-text{margin:0 0 20px;font-size:clamp(19px,1.8vw,24px);font-weight:800;line-height:1.55;letter-spacing:.2px;color:var(--ink);}
+
+/* 填空行：① 名称 [输入框+单位] 对错提示 */
+.blanks{display:flex;flex-direction:column;gap:12px;}
+.blank{
+  display:grid;grid-template-columns:34px 132px minmax(0,1fr) 180px;gap:10px;align-items:center;
+  padding:12px 14px;background:#fff;border:1.5px solid var(--line-strong);border-radius:3px;
+  transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
+}
+.blank:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);}
+.blank-no{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);border:1.5px solid var(--line-strong);border-radius:2px;
+  font:800 13px/1 var(--font-mono);color:var(--ink);
+}
+.blank-label{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.3;}
+.blank-field{
+  display:flex;align-items:stretch;min-width:0;height:48px;background:#fff;
+  border:1.5px solid var(--line-strong);border-radius:2px;overflow:hidden;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+.blank-field:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(242,169,0,.35);}
+.blank-field input{
+  flex:1;min-width:0;border:0;background:transparent;outline:none;padding:0 12px;
+  font:700 19px/1 var(--font-mono);color:var(--ink);
+}
+.blank-field input::placeholder{font-family:var(--font-sans);font-weight:400;font-size:13px;color:#98A3AD;}
+.blank-field input:disabled{color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1;}
+.blank-prefix{
+  flex:none;display:flex;align-items:center;padding:0 11px;background:var(--bg);
+  border-right:1px solid var(--line);font:700 19px/1 var(--font-mono);color:var(--ink);
+  -webkit-user-select:none;user-select:none;white-space:nowrap;
+}
+.blank-unit{
+  flex:none;display:flex;align-items:center;padding:0 10px;background:var(--bg);
+  border-left:1px solid var(--line);font:600 12.5px/1 var(--font-mono);color:var(--muted);
+}
+.blank-mark{font-size:12.5px;font-weight:700;line-height:1.45;text-align:right;color:var(--muted);overflow-wrap:anywhere;}
+.blank-mark.ok{color:var(--ok);}
+.blank-mark.bad{color:var(--bad);}
+.blank.is-ok{border-color:var(--ok);background:var(--ok-bg);box-shadow:inset 0 0 0 1px var(--ok);}
+.blank.is-ok .blank-no{background:var(--ok);border-color:var(--ok);color:#fff;}
+.blank.is-ok .blank-field{border-color:rgba(27,122,79,.45);}
+.blank.is-bad{border-color:var(--bad);background:var(--bad-bg);box-shadow:inset 0 0 0 1px var(--bad);}
+.blank.is-bad .blank-no{background:var(--bad);border-color:var(--bad);color:#fff;}
+.blank.is-bad .blank-field{border-color:rgba(190,58,45,.5);}
+.blank.is-submitted .blank-field{background:rgba(255,255,255,.72);}
+
+.feedback{margin-top:20px;border:1.5px solid var(--line-strong);border-radius:3px;overflow:hidden;animation:rise .25s ease both;}
+.feedback.fb-ok{border-color:var(--ok);background:var(--ok-bg);}
+.feedback.fb-bad{border-color:var(--bad);background:var(--bad-bg);}
+.feedback.fb-mid{border-color:var(--amber-dark);background:#FFF8E6;}
+.fb-head{display:flex;align-items:center;gap:12px;padding:12px 16px;}
+.fb-icon{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;}
+.fb-ok .fb-icon{background:var(--ok);}
+.fb-bad .fb-icon{background:var(--bad);}
+.fb-mid .fb-icon{background:var(--amber-dark);}
+.fb-title{display:flex;align-items:baseline;gap:10px;min-width:0;}
+.fb-title b{font-size:18px;font-weight:900;white-space:nowrap;}
+.fb-ok .fb-title b{color:var(--ok);}
+.fb-bad .fb-title b{color:var(--bad);}
+.fb-mid .fb-title b{color:var(--amber-dark);}
+.fb-title span{font:700 13px/1 var(--font-mono);color:var(--ink-2);white-space:nowrap;}
+.fb-answer{
+  margin-left:auto;padding:5px 10px;background:rgba(255,255,255,.72);border:1px solid rgba(20,24,28,.14);
+  border-radius:2px;font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;
+}
+.fb-body{display:flex;gap:12px;align-items:flex-start;padding:12px 16px 14px;background:rgba(255,255,255,.58);border-top:1px dashed rgba(20,24,28,.22);}
+.fb-label{flex:none;padding:4px 7px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:1px;border-radius:2px;}
+.fb-body p{font-size:15px;line-height:1.7;color:var(--ink-2);}
+
+.q-actions{display:flex;gap:12px;margin-top:24px;}
+.q-actions .btn{flex:1;height:56px;font-size:17px;padding:0 12px;}
+#btnSubmit{flex:1.35;}
+
+.quiz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;margin-top:14px;}
+.quiz-foot .foot-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.quiz-foot .foot-left i{font-style:normal;color:var(--line-strong);}
+.quiz-foot .link-btn{font-size:13.5px;}
+.quiz-foot .kbd-hint{color:var(--muted);}
+
+/* ==========================================================================
+   5. 成绩页
+   ========================================================================== */
+.result-wrap{
+  position:relative;max-width:960px;padding:28px 30px 24px;background:#fff;
+  border:1px solid var(--line-strong);border-radius:var(--radius);
+}
+.result-wrap::before,.result-wrap::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--ink);pointer-events:none;}
+.result-wrap::before{top:-2px;left:-2px;border-right:0;border-bottom:0;}
+.result-wrap::after{bottom:-2px;right:-2px;border-left:0;border-top:0;}
+.result-main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:center;margin-top:18px;}
+.score-plate{
+  position:relative;overflow:hidden;padding:22px 18px 20px;background:var(--steel);color:#fff;
+  border-radius:4px;text-align:center;
+}
+.score-plate::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:repeating-linear-gradient(-45deg,var(--amber) 0 8px,var(--ink) 8px 16px);
+}
+.score-label{font:500 10px/1 var(--font-mono);letter-spacing:2px;color:#8C99A5;}
+.score-num{margin:16px 0 8px;font-family:var(--font-mono);font-size:76px;font-weight:800;line-height:1;letter-spacing:-3px;color:var(--amber);}
+.score-num small{margin-left:4px;font-size:17px;font-weight:600;letter-spacing:0;color:#9AA7B3;}
+.score-sub{font-size:12.5px;letter-spacing:2px;color:#9AA7B3;}
+.grade{font-size:26px;font-weight:900;letter-spacing:.5px;margin-bottom:8px;}
+.grade-text{font-size:15px;line-height:1.7;color:var(--ink-2);margin-bottom:18px;}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.res-stats div{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-left:1px solid var(--line);min-width:0;}
+.res-stats div:first-child{border-left:0;padding-left:0;}
+.res-stats span{font-size:12px;color:var(--muted);}
+.res-stats b{font:800 20px/1.2 var(--font-mono);color:var(--ink);white-space:nowrap;}
+.report-tip{
+  display:flex;gap:10px;align-items:flex-start;margin-top:22px;padding:12px 14px;
+  background:#FFF8E6;border:1px dashed var(--amber-dark);border-radius:3px;
+  font-size:13.5px;line-height:1.65;color:var(--ink-2);
+}
+.report-tip b{flex:none;padding:2px 7px;background:var(--amber);border-radius:2px;font-size:12px;color:var(--ink);}
+.result-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;}
+.review{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);}
+.review summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:15px;font-weight:800;}
+.review summary::-webkit-details-marker{display:none;}
+.review summary::before{
+  content:"+";flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--ink);color:var(--amber);border-radius:2px;font:700 15px/1 var(--font-mono);
+}
+.review[open] summary::before{content:"−";}
+.review summary i{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:500;color:var(--muted);}
+.review-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.review-list li{display:flex;gap:12px;padding:12px 14px;background:var(--bg);border-left:3px solid var(--line-strong);border-radius:2px;}
+.review-list li.ok{border-left-color:var(--ok);}
+.review-list li.mid{border-left-color:var(--amber-dark);}
+.review-list li.bad{border-left-color:var(--bad);}
+.rv-no{flex:none;padding-top:3px;font:700 12px/1 var(--font-mono);color:var(--muted);}
+.rv-body{flex:1;min-width:0;}
+.rv-q{margin-bottom:6px;font-size:14.5px;font-weight:700;line-height:1.55;}
+.rv-meta{display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.6;color:var(--muted);}
+.rv-meta .ok{color:var(--ok);font-weight:700;}
+.rv-meta .mid{color:var(--amber-dark);font-weight:700;}
+.rv-meta .bad{color:var(--bad);font-weight:700;}
+
+/* ==========================================================================
+   6. 榜单页
+   ========================================================================== */
+.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;}
+.board-title{margin-top:9px;font-size:34px;font-weight:900;letter-spacing:-.5px;}
+.board-title small{margin-left:10px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted);}
+.notice{
+  display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;padding:12px 14px;background:#fff;
+  border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:2px;
+  font-size:13.5px;line-height:1.65;color:var(--ink-2);
+}
+.notice b{flex:none;color:var(--ink);}
+.entry{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:3px;}
+.entry-fields{flex:1;display:grid;grid-template-columns:1.2fr .7fr .7fr;gap:12px;min-width:0;}
+.entry label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted);}
+.entry input{
+  width:100%;height:44px;padding:0 12px;background:#fff;border:1.5px solid var(--line-strong);
+  border-radius:2px;font-size:15px;color:var(--ink);outline:none;
+}
+.entry input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(242,169,0,.35);}
+.entry .btn{height:44px;flex:none;}
+.board-list{background:#fff;border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+.board-row{
+  display:grid;grid-template-columns:64px minmax(0,1fr) 110px 90px 56px;gap:8px;align-items:center;
+  padding:13px 16px;border-bottom:1px solid var(--line-2);
+}
+.board-row:last-child{border-bottom:0;}
+.board-row-head{padding:9px 16px;background:var(--bg);font:500 11.5px/1.3 var(--font-mono);letter-spacing:1.5px;color:var(--muted);}
+.board-row-head span:nth-child(3),.board-row-head span:nth-child(4){text-align:right;}
+.rank{font:800 16px/1 var(--font-mono);color:var(--muted);}
+.board-row.top1 .rank{width:fit-content;padding:5px 7px;background:var(--amber);border-radius:2px;color:var(--ink);}
+.board-row.top2 .rank,.board-row.top3 .rank{
+  color:var(--ink);text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:4px;
+}
+.who{font-size:16.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.score{font:800 21px/1 var(--font-mono);text-align:right;white-space:nowrap;}
+.score small{margin-left:2px;font-family:var(--font-sans);font-size:11px;font-weight:500;color:var(--muted);}
+.time{font:600 13.5px/1 var(--font-mono);color:var(--muted);text-align:right;white-space:nowrap;}
+.del{height:30px;background:none;border:1px solid transparent;border-radius:2px;color:#A5AFB9;font-size:12px;cursor:pointer;}
+.del:hover{color:var(--bad);border-color:var(--bad);}
+.board-empty{padding:46px 20px;text-align:center;font-size:14px;line-height:1.85;color:var(--muted);}
+.board-empty b{display:block;margin-bottom:6px;font-size:17px;color:var(--ink-2);}
+.board-foot{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:12.5px;color:var(--muted);}
+
+/* ==========================================================================
+   7. 右侧常驻二维码卡片（深色）
+   ========================================================================== */
+.qr-card{
+  position:relative;padding:20px 20px 16px;background:var(--steel);color:#fff;border:1px solid #000;
+  border-radius:var(--radius);box-shadow:6px 6px 0 rgba(20,24,28,.14);
+}
+.qr-top{display:flex;align-items:center;gap:9px;margin-bottom:15px;}
+.qr-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse 2.2s ease-in-out infinite;}
+.qr-top b{font-size:17px;font-weight:800;letter-spacing:.5px;white-space:nowrap;}
+.qr-top i{margin-left:auto;font-style:normal;font:500 10px/1 var(--font-mono);letter-spacing:1.5px;color:#8C99A5;white-space:nowrap;}
+.qr-frame{
+  position:relative;aspect-ratio:1/1;padding:13px;background:#fff;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+}
+.qr-code{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.qr-code svg{display:block;width:100%;height:100%;}
+.qr-corners i{position:absolute;width:18px;height:18px;border:3px solid var(--amber);z-index:2;pointer-events:none;}
+.qr-corners i:nth-child(1){top:-4px;left:-4px;border-right:0;border-bottom:0;}
+.qr-corners i:nth-child(2){top:-4px;right:-4px;border-left:0;border-bottom:0;}
+.qr-corners i:nth-child(3){bottom:-4px;left:-4px;border-right:0;border-top:0;}
+.qr-corners i:nth-child(4){bottom:-4px;right:-4px;border-left:0;border-top:0;}
+.qr-frame.is-empty{background:#EEF1F3;border:1px dashed #B7C1CA;}
+.qr-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#4B5864;padding:10px;}
+.qr-empty span{font-size:12px;letter-spacing:3px;color:var(--amber-dark);font-weight:700;}
+.qr-empty b{font-size:16px;font-weight:800;color:var(--ink);}
+.qr-empty i{font-style:normal;font-size:12px;line-height:1.5;color:var(--muted);}
+.qr-url{
+  display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;background:#0F1317;
+  border:1px solid #2E373F;border-radius:2px;
+}
+.qr-url span{flex:1;min-width:0;font:500 11.5px/1.4 var(--font-mono);color:#B9C3CC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.qr-url button{flex:none;padding:4px 8px;background:transparent;border:1px solid #4A5660;border-radius:2px;color:#fff;font-size:11px;cursor:pointer;}
+.qr-url button:hover:not(:disabled){border-color:var(--amber);color:var(--amber);}
+.qr-url button:disabled{opacity:.35;cursor:not-allowed;}
+.qr-tip{margin:10px 2px 0;font-size:12.5px;line-height:1.65;color:#9AA7B3;}
+.qr-missing{
+  margin-top:10px;padding:10px;background:rgba(242,169,0,.1);border:1px dashed rgba(242,169,0,.5);
+  border-radius:2px;font-size:12.5px;line-height:1.65;color:#FFD98A;
+}
+.qr-form{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.qr-form input{
+  width:100%;height:40px;padding:0 10px;background:#0F1317;border:1px solid #4A5660;border-radius:2px;
+  color:#fff;font-size:13px;outline:none;
+}
+.qr-form input:focus{border-color:var(--amber);}
+.qr-form input::placeholder{color:#6E7B87;}
+.qr-err{color:#FF9C8F;font-size:12px;line-height:1.5;}
+.qr-edit{
+  width:100%;height:34px;margin-top:12px;background:transparent;border:1px dashed #46525C;border-radius:2px;
+  color:#9AA7B3;font-size:12.5px;cursor:pointer;
+}
+.qr-edit:hover{color:#fff;border-color:#8C99A5;}
+.qr-foot{
+  display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;
+  border-top:1px solid #2C353D;font-size:11px;letter-spacing:1px;color:#7C8995;
+}
+.qr-foot b{font-weight:600;letter-spacing:1px;color:var(--amber);}
+.qr-open-btn{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;
+  background:var(--ink);color:var(--amber);border:1px solid var(--ink);border-radius:2px;
+  font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.qr-open-btn:hover{background:#000;}
+.qr-close{display:none;width:100%;height:38px;margin-bottom:12px;background:transparent;border:1px dashed #55626E;border-radius:2px;color:#fff;font-size:13px;cursor:pointer;}
+.qr-close:hover{border-color:var(--amber);color:var(--amber);}
+/* 点顶部「扫码参与」时，把右侧二维码卡片变成弹层（窄屏 / 手机窗口也能看到二维码） */
+body.qr-modal .side{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;
+  background:rgba(8,12,16,.78);padding:24px 16px;overflow:auto;-webkit-overflow-scrolling:touch;
+}
+body.qr-modal .side .qr-card{width:min(360px,100%);margin:6vh auto 24px;flex:none;}
+body.qr-modal .qr-close{display:block;}
+.side-note{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.5px;}
+
+/* ==========================================================================
+   8. 页脚与动画
+   ========================================================================== */
+.foot{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:34px;padding-top:14px;
+  border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--muted);
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(242,169,0,.22);}50%{box-shadow:0 0 0 7px rgba(242,169,0,.04);}}
+
+/* ==========================================================================
+   9. 响应式：≤1020px 隐藏右侧二维码（手机端无需扫自己的屏幕）
+   ========================================================================== */
+@media (max-width:1020px){
+  .app{display:block;padding:20px 16px 36px;}
+  .side{display:none;}
+  .topbar-inner{padding:11px 16px;gap:10px;}
+  .top-meta{gap:0;}
+  .top-meta .meta-pill{display:none;}   /* 窄屏只保留「扫码参与」按钮，其余规格在首页显示 */
+  .brand-text b{font-size:16px;}
+  .home-grid{display:flex;flex-direction:column;}
+  .start-box{order:-1;}   /* 手机端把「开始答题」提前到流程说明前面，进入即可看到 */
+  .q-card,.result-wrap{max-width:none;}
+  .quiz-foot{max-width:none;}
+}
+@media (max-width:640px){
+  .brand-mark{width:38px;height:38px;}
+  .brand-text b{font-size:16.5px;}
+  .brand-text i{font-size:9px;letter-spacing:1.2px;}
+  .hero-title{font-size:38px;letter-spacing:-1px;margin:12px 0 14px;}
+  .hero-lead{font-size:15px;}
+  .spec{margin:20px 0 20px;grid-template-columns:1fr 1fr;}
+  .spec-cell{padding:11px 12px 12px;}
+  .spec-cell:nth-child(3){border-left:0;}
+  .spec-cell:nth-child(n+3){border-top:1px solid var(--line);}
+  .spec-k{font-size:9.5px;letter-spacing:.5px;}
+  .spec-v{font-size:26px;}
+  .spec-v.spec-v-sm{font-size:17px;line-height:26px;}
+  .steps{padding:16px 16px 18px;}
+  .steps ol{grid-template-columns:1fr;gap:14px;}
+  .start-box{padding:20px 16px 16px;}
+  .btn-xl{height:58px;font-size:18px;}
+
+  .quiz-head{gap:10px;}
+  .quiz-count #qNow{font-size:28px;}
+  .quiz-count em{display:none;}
+  .seg-bar{gap:3px;}
+  .timer-box{padding:6px 9px;font-size:13px;}
+  .q-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;}
+  .q-nav button{height:46px;font-size:16px;}
+  .q-nav-legend{margin:-4px 0 12px;font-size:11.5px;gap:5px 10px;}
+  .q-card{padding:20px 16px 16px;}
+  .q-text{font-size:19px;margin-bottom:16px;}
+  .q-meta{gap:8px;margin-bottom:13px;}
+
+  .blanks{gap:10px;}
+  .blank{
+    grid-template-columns:28px minmax(0,1fr);gap:8px 10px;padding:12px;
+    grid-template-areas:"no label" ". field" ". mark";
+  }
+  .blank-no{grid-area:no;width:26px;height:26px;}
+  .blank-label{grid-area:label;align-self:center;font-size:15px;}
+  .blank-field{grid-area:field;height:50px;}
+  .blank-field input{font-size:19px;}
+  .blank-mark{grid-area:mark;text-align:left;}
+  .blank-mark:empty{display:none;}
+
+  .fb-head{flex-wrap:wrap;gap:8px 10px;padding:12px 13px;}
+  .fb-answer{margin-left:0;font-size:12.5px;}
+  .fb-body{padding:11px 13px 13px;}
+  .fb-body p{font-size:14.5px;}
+  .q-actions{gap:8px;margin-top:20px;}
+  .q-actions .btn{height:52px;font-size:15px;padding:0 8px;}
+  .kbd-hint{display:none;}
+
+  .result-wrap{padding:20px 16px 18px;}
+  .result-main{grid-template-columns:1fr;gap:18px;}
+  .score-plate{padding:18px 16px 16px;}
+  .score-num{font-size:64px;margin:12px 0 6px;}
+  .grade{font-size:22px;}
+  .res-stats div{padding:10px 8px;}
+  .res-stats b{font-size:17px;}
+  .report-tip{font-size:13px;}
+  .result-actions .btn{flex:1 1 auto;}
+
+  .host-only{display:none !important;}
+  .board-head{align-items:center;}
+  .board-title{font-size:26px;}
+  .board-title small{display:block;margin:4px 0 0;}
+  .notice{flex-direction:column;gap:4px;}
+  .board-row{grid-template-columns:42px minmax(0,1fr) 76px 48px;padding:12px 12px;gap:6px;}
+  .board-row .time{display:none;}
+  .board-row-head span:nth-child(4){display:none;}
+  .board-row-head{padding:9px 12px;}
+  .who{font-size:15.5px;}
+  .score{font-size:18px;}
+  .foot{display:block;}
+  .foot span{display:block;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body data-view="home">
+
+<!-- ==========================================================================
+     顶部栏
+     ========================================================================== -->
+<header class="topbar">
+  <div class="hazard" aria-hidden="true"></div>
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#14181C"/><path d="M20 5.5 33 13v14L20 34.5 7 27V13z" fill="none" stroke="#F2A900" stroke-width="3"/><circle cx="20" cy="20" r="5.2" fill="none" stroke="#F2A900" stroke-width="3"/></svg>
+      </span>
+      <span class="brand-text">
+        <b id="brandTitle">极限与配合 · 随堂闯关</b>
+        <i id="brandEn">MECHANICAL TOLERANCE · CLASS QUIZ</i>
+      </span>
+    </div>
+    <div class="top-meta">
+      <button class="qr-open-btn" id="btnQrOpen" type="button" aria-label="打开参与二维码">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><path d="M9.5 9.5h1.5v1.5H9.5zM12.5 12.5H14V14h-1.5zM12.5 9.5H14M9.5 12.5V14"/></svg>
+        <span>扫码参与</span>
+      </button>
+      <span class="meta-pill"><i>题量</i><b id="metaCount">10 题</b></span>
+      <span class="meta-pill"><i>满分</i><b id="metaTotal">100 分</b></span>
+      <span class="meta-pill"><i>模式</i><b>独立作答</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <main class="main">
+
+    <!-- ====================== 视图：首页 ====================== -->
+    <section id="view-home" class="view active" aria-label="活动首页">
+      <div class="hero">
+        <div class="eyebrow"><span class="sq"></span><span>CLASSROOM QUIZ · 课堂互动答题</span></div>
+        <h1 class="hero-title">
+          <span class="ht-main" id="heroTitle">极限与配合</span>
+          <span class="ht-accent"><span id="heroTitleAccent">随堂闯关</span></span>
+        </h1>
+        <p class="hero-lead" id="heroIntro">依据教材「极限与配合」章节出题：给出孔 / 轴的上下极限偏差，反推尺寸公差、公差等级、基本偏差与公差带代号。</p>
+
+        <div class="spec" aria-label="答题规格">
+          <div class="spec-cell"><span class="spec-k">题量 / QUESTIONS</span><span class="spec-v" id="specCount">10<small>题</small></span></div>
+          <div class="spec-cell"><span class="spec-k">题型 / TYPE</span><span class="spec-v spec-v-sm" id="specTypes">填空题</span></div>
+          <div class="spec-cell"><span class="spec-k">满分 / FULL MARK</span><span class="spec-v" id="specTotal">100<small>分</small></span></div>
+          <div class="spec-cell"><span class="spec-k">建议用时 / TIME</span><span class="spec-v" id="specTime">8<small>分钟</small></span></div>
+        </div>
+
+        <div class="home-grid">
+          <div class="steps">
+            <h3><span>参与流程</span><i>HOW IT WORKS</i></h3>
+            <ol>
+              <li><span class="step-no">01</span><div><b>扫码进入</b><p>手机扫描大屏右侧二维码，或点顶部「扫码参与」查看；打开同一套题目。</p></div></li>
+              <li><span class="step-no">02</span><div><b>逐题填写 · 可跳题</b><p>每题 3 空：尺寸公差 T → 公差等级 → 公差带代号（含基本偏差代号）；点题号可任意跳着做。</p></div></li>
+              <li><span class="step-no">03</span><div><b>查看成绩</b><p>提交后即时显示每空对错与解析；全部完成后出总分、用时与评价。</p></div></li>
+              <li><span class="step-no">04</span><div><b>截图报分</b><p>把成绩页截图发给主持人，由主持人录入大屏榜单。</p></div></li>
+            </ol>
+          </div>
+
+          <div class="start-box">
+            <div class="start-ready"><span>READY / 准备就绪</span><span>NO SERVER · OFFLINE</span></div>
+            <p class="start-note">同一套题目、各自独立作答：每台手机独立计时计分，每空单独判分；上台同学可直接用大屏操作答题。</p>
+            <button id="btnStart" class="btn btn-primary btn-xl" type="button"><span>开始答题 →</span></button>
+            <div class="start-sub" id="resumeRow" hidden>
+              <button id="btnResume" class="btn btn-ghost" type="button"><span>继续上次答题</span></button>
+              <button id="btnDiscard" class="link-btn light" type="button">放弃进度</button>
+            </div>
+            <button id="btnBoardHome" class="btn btn-ghost" type="button"><span>查看榜单</span></button>
+            <div class="kbd-hint">大屏端键盘：Tab 切换空格、输入后按 Enter 提交；已提交时 Enter / → 下一题，← 上一题；也可直接点题号跳题。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== 视图：答题页 ====================== -->
+    <section id="view-quiz" class="view" aria-label="答题页">
+      <div class="quiz-head">
+        <div class="quiz-count"><span id="qNow">01</span><i>/</i><span id="qAll">10</span><em>QUESTION</em></div>
+        <div class="seg-bar" id="segBar" aria-hidden="true"></div>
+        <div class="timer-box" title="答题用时">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8.6" r="5.6"/><path d="M8 5.6v3.2l2 1.3M6.2 1.6h3.6"/></svg>
+          <span id="timerText">00:00</span>
+        </div>
+      </div>
+
+      <!-- 题号导航：点任意题号可直接跳题，不必按顺序，也不必先做完当前题 -->
+      <div class="q-nav" id="qNav" role="navigation" aria-label="题号导航"></div>
+      <div class="q-nav-legend" aria-hidden="true">
+        <span><i></i>未提交</span>
+        <span><i class="lg-ok"></i>全对</span>
+        <span><i class="lg-mid"></i>部分对</span>
+        <span><i class="lg-bad"></i>有错</span>
+        <span>点题号可任意跳题</span>
+      </div>
+
+      <article class="q-card">
+        <div class="q-meta">
+          <span class="q-type" id="qType">填空题</span>
+          <span class="q-tag" id="qTag">知识点</span>
+          <span class="q-pts" id="qPts">共 3 空 · 每空 3.33 分</span>
+        </div>
+        <h2 class="q-text" id="qText"></h2>
+
+        <div class="blanks" id="blankList"></div>
+
+        <div class="feedback" id="qFeedback" hidden>
+          <div class="fb-head">
+            <span class="fb-icon" id="fbIcon">✓</span>
+            <div class="fb-title"><b id="fbTitle">全部正确</b><span id="fbSub">+10 分</span></div>
+            <span class="fb-answer" id="fbAnswer">答对 3 / 3 空</span>
+          </div>
+          <div class="fb-body">
+            <span class="fb-label">解析</span>
+            <p id="fbText"></p>
+          </div>
+        </div>
+
+        <div class="q-actions">
+          <button class="btn btn-ghost" id="btnPrev" type="button"><span>← 上一题</span></button>
+          <button class="btn btn-primary" id="btnSubmit" type="button"><span id="btnSubmitText">提交答案</span></button>
+          <button class="btn btn-ghost" id="btnNext" type="button"><span id="btnNextText">下一题 →</span></button>
+        </div>
+      </article>
+
+      <div class="quiz-foot">
+        <div class="foot-left">
+          <button class="link-btn" id="btnQuit" type="button">退出答题（进度会保留）</button>
+          <i>·</i>
+          <button class="link-btn" id="btnFinish" type="button">交卷并查看成绩</button>
+        </div>
+        <span class="kbd-hint">提示：数字空填 mm 数值，写 μm 会自动换算；公差带代号前面的「Φ尺寸」已预先填好，只需填后面的字母和等级</span>
+      </div>
+    </section>
+
+    <!-- ====================== 视图：成绩页 ====================== -->
+    <section id="view-result" class="view" aria-label="成绩页">
+      <div class="result-wrap">
+        <div class="eyebrow"><span class="sq"></span><span>RESULT SHEET · 成绩单</span></div>
+
+        <div class="result-main">
+          <div class="score-plate">
+            <span class="score-label">TOTAL SCORE</span>
+            <div class="score-num"><span id="resScore">90</span><small>/ <span id="resFull">100</span></small></div>
+            <span class="score-sub">个 人 总 分</span>
+          </div>
+          <div class="result-info">
+            <div class="grade" id="resGrade">合格件 · 熟练技师</div>
+            <p class="grade-text" id="resComment"></p>
+            <div class="res-stats">
+              <div><span>答对空数</span><b id="resCorrect">45 / 50</b></div>
+              <div><span>答题用时</span><b id="resTime">03:24</b></div>
+              <div><span>正确率</span><b id="resRate">90%</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-tip">
+          <b>报分方式</b>
+          <span>请截图本页发给主持人。本活动为独立作答模式，各手机之间不联网同步，由主持人按截图手动录入大屏榜单。</span>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary btn-lg" id="btnToBoard" type="button"><span>查看榜单</span></button>
+          <button class="btn btn-ghost btn-lg" id="btnRetry" type="button"><span>重新答题</span></button>
+          <button class="btn btn-ghost btn-lg" id="btnHomeFromRes" type="button"><span>返回首页</span></button>
+        </div>
+
+        <details class="review">
+          <summary><span>答题回顾</span><i id="reviewSum">答对 0 / 50 空</i></summary>
+          <ol class="review-list" id="reviewList"></ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- ====================== 视图：榜单页 ====================== -->
+    <section id="view-board" class="view" aria-label="课堂榜单">
+      <div class="board-head">
+        <div>
+          <div class="eyebrow"><span class="sq"></span><span>LEADERBOARD · 课堂榜单</span></div>
+          <h2 class="board-title">课堂榜单<small>由主持人手动录入 · 自动排序</small></h2>
+        </div>
+        <button class="btn btn-ghost" id="btnBoardBack" type="button"><span>← 返回</span></button>
+      </div>
+
+      <div class="notice">
+        <b>统计说明</b>
+        <span>本活动为「同一套题目、各自独立作答」模式，手机之间不联网同步。统计方式：学生提交后截图报分，主持人在大屏端用下方表单录入姓名与分数，本页自动按得分排序展示。</span>
+      </div>
+
+      <form class="entry host-only" id="entryForm" autocomplete="off">
+        <div class="entry-fields">
+          <label><span>姓名 / 昵称</span><input id="inName" type="text" maxlength="12" placeholder="例：陈同学" required></label>
+          <label><span>得分</span><input id="inScore" type="number" min="0" max="100" step="0.5" placeholder="例：90" required></label>
+          <label><span>用时（选填）</span><input id="inTime" type="text" inputmode="numeric" placeholder="例：03:24"></label>
+        </div>
+        <button class="btn btn-primary" type="submit"><span>＋ 录入榜单</span></button>
+      </form>
+
+      <div class="board-list" id="boardList"></div>
+
+      <div class="board-foot host-only">
+        <button class="link-btn danger" id="btnClearBoard" type="button">清空榜单</button>
+        <span>榜单只保存在本机浏览器中，刷新页面不会丢失；清除浏览器数据后会重置。</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>课堂互动答题 · 单文件离线版 · 数据仅保存在本机浏览器</span>
+      <span>题目依据：《机械制图（第 4 版）》极限与配合 · GB/T 1800.2—2020</span>
+    </footer>
+  </main>
+
+  <!-- ====================== 右侧常驻二维码（大屏端全程显示） ====================== -->
+  <aside class="side" aria-label="扫码参与">
+    <div class="qr-card">
+      <button class="qr-close" id="btnQrClose" type="button">✕ 关闭二维码</button>
+      <div class="qr-top">
+        <span class="qr-dot" aria-hidden="true"></span>
+        <b>扫码参与答题</b>
+        <i>SCAN TO JOIN</i>
+      </div>
+
+      <div class="qr-frame" id="qrFrame">
+        <span class="qr-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div class="qr-code" id="qrCode"></div>
+      </div>
+
+      <div class="qr-url">
+        <span id="qrUrlText">正在获取活动链接…</span>
+        <button id="btnCopyUrl" type="button">复制</button>
+      </div>
+
+      <p class="qr-tip" id="qrTip">手机微信 / 浏览器扫一扫，进入同一套题目，各自独立作答。</p>
+
+      <div class="qr-missing" id="qrMissing" hidden>
+        当前是用本地文件（file://）打开的，手机无法直接访问电脑里的文件。<br>
+        请先把本 HTML 放到任意网址（学校服务器、静态托管、网盘直链等）并打开它，二维码会自动使用当前网址；也可以直接把网址粘贴到下面生成二维码。
+      </div>
+
+      <form class="qr-form" id="qrForm" hidden>
+        <input id="qrInput" type="text" inputmode="url" placeholder="粘贴活动网址，如 https://..." autocomplete="off">
+        <div class="qr-err" id="qrErr"></div>
+        <button class="btn" type="submit"><span>生成二维码</span></button>
+      </form>
+
+      <button class="qr-edit" id="btnEditUrl" type="button">修改活动链接</button>
+
+      <div class="qr-foot"><span>活动编号</span><b class="mono">MECH-TOL-02</b></div>
+    </div>
+    <div class="side-note">大屏请保持本页打开 · 二维码全程常驻</div>
+  </aside>
+</div>
+
+<script>
+/* ==========================================================================
+   1. 活动基础配置（改标题、简介、评价文案在这里）
+   ========================================================================== */
+var QUIZ_CONFIG = {
+  title: "极限与配合",                 // 首页大标题第一行
+  titleAccent: "随堂闯关",             // 首页大标题第二行（带黄色底纹）
+  brandEn: "MECHANICAL TOLERANCE · CLASS QUIZ",
+  intro: "依据教材「极限与配合」章节出题：给出孔 / 轴的上下极限偏差（或极限尺寸），反推尺寸公差 T、公差等级和公差带代号。每题 3 空，每题可提交一次，答完立即判分并给出解析；顶部队题号可以任意跳着做。",
+  totalScore: 100,                     // 满分；所有空平均分配（如 10 题 × 3 空 = 30 空 → 每空约 3.33 分）
+  suggestMinutes: 8,                   // 首页显示的建议用时（只用于展示）
+  activityUrl: "https://chenmin-cxc.github.io/", // 已发布的活动网址：二维码默认指向这里，学生扫码即可打开（重新发布若网址变化，改这里即可）
+  // 评价文案：按正确率从高到低匹配，第一个满足「正确率 >= min」的生效
+  evaluations: [
+    { min: 90, title: "精密级 · 公差大师",   text: "公差、公差等级和基本偏差的推导全都拿捏，尺寸精度这块你已经可以上机床实战了。" },
+    { min: 80, title: "合格件 · 熟练技师",   text: "核心概念很扎实，个别查表与换算再细心一点，就是满分水准。" },
+    { min: 60, title: "待加工 · 还差一道精加工", text: "基本思路有了，建议对照标准公差表和错题解析，把「T → 等级 → 基本偏差」的推导再走一遍。" },
+    { min: 0,  title: "毛坯件 · 重新装夹",   text: "别急着开机，先把尺寸公差、标准公差等级、基本偏差三件事重新捋顺再来挑战。" }
+  ]
+};
+
+/* ==========================================================================
+   2. 题库【换题只改这个数组】
+   --------------------------------------------------------------------------
+   每道题是一个对象，字段说明：
+     knowledge   ：知识点标签（显示在题干上方，可自由填写）
+     question    ：题干（直接写已知条件，如孔/轴、公称尺寸、上/下极限偏差）
+     blanks      ：填空列表，按顺序显示为 ① ② ③ …，每题 3 个空：尺寸公差 T、公差等级、公差带代号：
+         label        ：这个空的名称（显示在输入框左侧）
+         unit         ：（可选）单位，显示在输入框右侧，如 "mm"
+         prefix       ：（可选）固定前缀，显示在输入框左侧（如 "Φ40"），学生不用输入也改不了
+         numeric      ：true = 按数字判定（允许写 + 号；写了 μm 会自动换算成 mm）
+                        false 或不写 = 按文字判定（忽略大小写、空格、全角半角）
+         answers      ：可接受答案数组。第一个是标准答案（会展示给学生），
+                        后面可以继续写等价写法，如 ["IT7", "7", "7级"]
+         placeholder  ：（可选）输入框里的提示文字
+     explanation ：提交后显示的解析文字
+
+   计分：总分固定为 QUIZ_CONFIG.totalScore，所有空平均分配，每空得分 =
+         总分 ÷ 全部题目空数之和。增删题目或空数后会自动重新分配，无需改其它地方。
+   ========================================================================== */
+var QUESTIONS = [
+  {
+    knowledge: "孔 · 基本偏差 H",
+    question: "已知孔的公称尺寸 Φ40 mm，上极限偏差 ES = +0.025 mm，下极限偏差 EI = 0。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.025"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT7", "7", "7级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ40", answers: ["H7", "Φ40H7", "40H7"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = ES − EI = +0.025 − 0 = 0.025 mm = 25 μm。Φ40 落在 30～50 mm 段，查表 8-6 得 IT7 = 25 μm，故公差等级为 IT7。孔的基本偏差 A～H 取下偏差 EI = 0，对应 H；合起来公差带代号为 Φ40H7（+0.025 / 0）。"
+  },
+  {
+    knowledge: "孔 · 基本偏差 G",
+    question: "已知孔的公称尺寸 Φ20 mm，上极限偏差 ES = +0.028 mm，下极限偏差 EI = +0.007 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.021"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT7", "7", "7级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ20", answers: ["G7", "Φ20G7", "20G7"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = ES − EI = 0.028 − 0.007 = 0.021 mm = 21 μm。Φ20 落在 18～30 mm 段，查表 8-6 得 IT7 = 21 μm，故为 IT7。孔的基本偏差 A～H 取下偏差 EI = +0.007 mm（+7 μm），查附表 18 对应 G，公差带代号为 Φ20G7（+0.028 / +0.007）。"
+  },
+  {
+    knowledge: "轴 · 基本偏差 k",
+    question: "已知轴的公称尺寸 Φ35 mm，上极限偏差 es = +0.018 mm，下极限偏差 ei = +0.002 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.016"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT6", "6", "6级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ35", answers: ["k6", "Φ35k6", "35k6"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = es − ei = 0.018 − 0.002 = 0.016 mm = 16 μm。Φ35 落在 30～50 mm 段，查表 8-6 得 IT6 = 16 μm，故为 IT6。轴的基本偏差 j～zc 取下偏差 ei = +0.002 mm（+2 μm），查附表 19 对应 k，公差带代号为 Φ35k6（+0.018 / +0.002）。"
+  },
+  {
+    knowledge: "轴 · 由极限尺寸反推",
+    question: "已知轴 Φ40 mm 的最大极限尺寸 dmax = 40.000 mm，最小极限尺寸 dmin = 39.975 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.025"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT7", "7", "7级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ40", answers: ["h7", "Φ40h7", "40h7"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "先由极限尺寸求极限偏差：es = dmax − d = 40.000 − 40 = 0，ei = dmin − d = 39.975 − 40 = −0.025 mm。T = es − ei = 0.025 mm = 25 μm；Φ40 落在 30～50 mm 段，查表 8-6 得 IT7 = 25 μm，故为 IT7。轴的基本偏差 a～h 取上偏差 es = 0，对应 h，公差带代号为 Φ40h7（0 / −0.025）。"
+  },
+  {
+    knowledge: "孔 · 基本偏差 M",
+    question: "已知孔的公称尺寸 Φ25 mm，上极限偏差 ES = 0，下极限偏差 EI = −0.021 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.021"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT7", "7", "7级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ25", answers: ["M7", "Φ25M7", "25M7"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = ES − EI = 0 − (−0.021) = 0.021 mm = 21 μm；Φ25 落在 18～30 mm 段，查表 8-6 得 IT7 = 21 μm，故为 IT7。孔的基本偏差 J～ZC 取靠近零线的上偏差 ES = 0；查附表 18 中 M7 一列为 0 / −0.021，对应 M，公差带代号为 Φ25M7。"
+  },
+  {
+    knowledge: "轴 · 基本偏差 m",
+    question: "已知轴的公称尺寸 Φ20 mm，上极限偏差 es = +0.021 mm，下极限偏差 ei = +0.008 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.013"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT6", "6", "6级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ20", answers: ["m6", "Φ20m6", "20m6"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = 0.021 − 0.008 = 0.013 mm = 13 μm；Φ20 落在 18～30 mm 段，查表 8-6 得 IT6 = 13 μm，故为 IT6。轴的基本偏差 j～zc 取下偏差 ei = +0.008 mm（+8 μm），查附表 19 对应 m，公差带代号为 Φ20m6（+0.021 / +0.008）。"
+  },
+  {
+    knowledge: "孔 · 公差等级 IT9",
+    question: "已知孔的公称尺寸 Φ45 mm，上极限偏差 ES = +0.062 mm，下极限偏差 EI = 0。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.062"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT9", "9", "9级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ45", answers: ["H9", "Φ45H9", "45H9"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = 0.062 − 0 = 0.062 mm = 62 μm；Φ45 落在 30～50 mm 段，查表 8-6 得 IT9 = 62 μm，故为 IT9。孔的基本偏差 A～H 取下偏差 EI = 0，对应 H，公差带代号为 Φ45H9（+0.062 / 0）。"
+  },
+  {
+    knowledge: "轴 · 基本偏差 h",
+    question: "已知轴的公称尺寸 Φ16 mm，上极限偏差 es = 0，下极限偏差 ei = −0.011 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.011"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT6", "6", "6级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ16", answers: ["h6", "Φ16h6", "16h6"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = es − ei = 0 − (−0.011) = 0.011 mm = 11 μm；Φ16 落在 10～18 mm 段，查表 8-6 得 IT6 = 11 μm，故为 IT6。轴的基本偏差 a～h 取上偏差 es = 0，对应 h，公差带代号为 Φ16h6（0 / −0.011）。"
+  },
+  {
+    knowledge: "孔 · 基本偏差 G",
+    question: "已知孔的公称尺寸 Φ60 mm，上极限偏差 ES = +0.040 mm，下极限偏差 EI = +0.010 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.030"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT7", "7", "7级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ60", answers: ["G7", "Φ60G7", "60G7"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = 0.040 − 0.010 = 0.030 mm = 30 μm；Φ60 落在 50～80 mm 段，查表 8-6 得 IT7 = 30 μm，故为 IT7。孔的基本偏差 A～H 取下偏差 EI = +0.010 mm（+10 μm），查附表 18 对应 G，公差带代号为 Φ60G7（+0.040 / +0.010）。"
+  },
+  {
+    knowledge: "轴 · 基本偏差 n",
+    question: "已知轴的公称尺寸 Φ25 mm，上极限偏差 es = +0.028 mm，下极限偏差 ei = +0.015 mm。求它的尺寸公差 T、公差等级和公差带代号。",
+    blanks: [
+      { label: "尺寸公差 T", unit: "mm", numeric: true, answers: ["0.013"], placeholder: "填写数字" },
+      { label: "公差等级", answers: ["IT6", "6", "6级"], placeholder: "IT + 数字" },
+      { label: "公差带代号", prefix: "Φ25", answers: ["n6", "Φ25n6", "25n6"], placeholder: "字母 + 等级" }
+    ],
+    explanation: "T = 0.028 − 0.015 = 0.013 mm = 13 μm；Φ25 落在 18～30 mm 段，查表 8-6 得 IT6 = 13 μm，故为 IT6。轴的基本偏差 j～zc 取下偏差 ei = +0.015 mm（+15 μm），查附表 19 对应 n，公差带代号为 Φ25n6（+0.028 / +0.015）。"
+  }
+];
+
+/* ==========================================================================
+   3. 二维码生成器（离线内嵌，无需联网）
+   --------------------------------------------------------------------------
+   自实现的 QR 编码：字节模式 / 纠错等级 M / 版本 1～10 自动 / 掩码 0。
+   已与标准库逐模块比对一致；支持最长 213 字节（UTF-8）的内容。
+   ========================================================================== */
+var QRGen = (function () {
+  var EXP = [], LOG = [];
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  function mul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function genPoly(n) {                      // 生成 n 个纠错码字的生成多项式
+    var g = [1];
+    for (var i = 0; i < n; i++) {
+      var ng = new Array(g.length + 1);
+      for (var k = 0; k < ng.length; k++) ng[k] = 0;
+      for (var j = 0; j < g.length; j++) {
+        ng[j] ^= mul(g[j], EXP[i]);
+        ng[j + 1] ^= g[j];
+      }
+      g = ng;
+    }
+    return g;
+  }
+  function rsEncode(data, ecLen) {           // Reed-Solomon 纠错编码
+    var g = genPoly(ecLen).reverse();        // 转成降幂：g[0] = 1
+    var arr = data.slice();
+    for (var k = 0; k < ecLen; k++) arr.push(0);
+    for (var i = 0; i < data.length; i++) {
+      var f = arr[i];
+      if (f === 0) continue;
+      for (var j = 0; j < g.length; j++) arr[i + j] ^= mul(g[j], f);
+    }
+    return arr.slice(data.length);
+  }
+  // 纠错等级 M 的分块表：[块数, 每块总码字, 每块数据码字]
+  var RS = {
+    1: [[1, 26, 16]], 2: [[1, 44, 28]], 3: [[1, 70, 44]], 4: [[2, 50, 32]],
+    5: [[2, 67, 43]], 6: [[4, 43, 27]], 7: [[4, 49, 31]],
+    8: [[2, 60, 38], [2, 61, 39]], 9: [[3, 58, 36], [2, 59, 37]],
+    10: [[4, 69, 43], [1, 70, 44]]
+  };
+  // 每个版本校正图形（alignment pattern）的中心坐标
+  var ALIGN = {
+    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+    6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+  };
+  // 版本信息（版本 7 及以上才需要）
+  var VERSION_INFO = { 7: 0x07C94, 8: 0x085BC, 9: 0x09A99, 10: 0x0A4D3 };
+
+  function toBytes(str) {
+    if (typeof TextEncoder !== "undefined") return Array.prototype.slice.call(new TextEncoder().encode(str));
+    var s = unescape(encodeURIComponent(str)), out = [];
+    for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i));
+    return out;
+  }
+  function dataCapacity(v) {                 // 该版本可容纳的纯内容字节数
+    var blocks = RS[v], cw = 0;
+    for (var i = 0; i < blocks.length; i++) cw += blocks[i][0] * blocks[i][2];
+    var countBits = v < 10 ? 8 : 16;
+    return Math.floor((cw * 8 - 4 - countBits) / 8);
+  }
+  function formatInfo(ecBits, mask) {        // 15 位格式信息（BCH 校验 + 掩码）
+    var data = (ecBits << 3) | mask;
+    var d = data << 10;
+    for (var i = 14; i >= 10; i--) if ((d >> i) & 1) d ^= 0x537 << (i - 10);
+    return ((data << 10) | d) ^ 0x5412;
+  }
+
+  function build(text) {
+    var bytes = toBytes(String(text));
+    var ver = 0;
+    for (var v = 1; v <= 10; v++) { if (bytes.length <= dataCapacity(v)) { ver = v; break; } }
+    if (!ver) throw new Error("内容过长");
+    var blocks = RS[ver], dataCw = 0;
+    for (var bi = 0; bi < blocks.length; bi++) dataCw += blocks[bi][0] * blocks[bi][2];
+
+    // 1) 数据位流：模式 0100 + 字符计数 + 内容 + 终止符 + 补齐
+    var bits = [];
+    function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    put(4, 4);
+    put(bytes.length, ver < 10 ? 8 : 16);
+    for (var i = 0; i < bytes.length; i++) put(bytes[i], 8);
+    var totalBits = dataCw * 8;
+    for (var i = 0; i < 4 && bits.length < totalBits; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    var dataBytes = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var b = 0;
+      for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataBytes.push(b);
+    }
+    var pad = [0xEC, 0x11];
+    for (var i = 0; dataBytes.length < dataCw; i++) dataBytes.push(pad[i & 1]);
+
+    // 2) 分块做 RS 纠错，再按列交织
+    var dataBlocks = [], ecBlocks = [], off = 0;
+    for (var bi = 0; bi < blocks.length; bi++) {
+      var cnt = blocks[bi][0], tot = blocks[bi][1], dl = blocks[bi][2];
+      for (var k = 0; k < cnt; k++) {
+        var d = dataBytes.slice(off, off + dl); off += dl;
+        dataBlocks.push(d);
+        ecBlocks.push(rsEncode(d, tot - dl));
+      }
+    }
+    var finalCw = [], i, maxLen = 0;
+    for (i = 0; i < dataBlocks.length; i++) maxLen = Math.max(maxLen, dataBlocks[i].length);
+    for (i = 0; i < maxLen; i++) for (var k = 0; k < dataBlocks.length; k++) if (i < dataBlocks[k].length) finalCw.push(dataBlocks[k][i]);
+    maxLen = 0;
+    for (i = 0; i < ecBlocks.length; i++) maxLen = Math.max(maxLen, ecBlocks[i].length);
+    for (i = 0; i < maxLen; i++) for (var k = 0; k < ecBlocks.length; k++) if (i < ecBlocks[k].length) finalCw.push(ecBlocks[k][i]);
+
+    // 3) 画功能图形：定位图形、定时图形、校正图形
+    var size = 17 + 4 * ver;
+    var m = [];
+    for (var r = 0; r < size; r++) m.push(new Array(size).fill(null));
+    function set(r, c, v) { if (r >= 0 && r < size && c >= 0 && c < size) m[r][c] = v ? 1 : 0; }
+    function finder(r0, c0) {
+      for (var r = -1; r <= 7; r++) for (var c = -1; c <= 7; c++) {
+        var on = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+        set(r0 + r, c0 + c, on);
+      }
+    }
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    for (var i = 8; i < size - 8; i++) { m[6][i] = (i % 2 === 0) ? 1 : 0; m[i][6] = (i % 2 === 0) ? 1 : 0; }
+    var pos = ALIGN[ver];
+    for (var a = 0; a < pos.length; a++) for (var b = 0; b < pos.length; b++) {
+      var cr = pos[a], cc = pos[b];
+      if ((cr === pos[0] && cc === pos[0]) || (cr === pos[0] && cc === pos[pos.length - 1]) || (cr === pos[pos.length - 1] && cc === pos[0])) continue;
+      for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++) {
+        set(cr + dr, cc + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+      }
+    }
+    // 预留格式信息区域（先占位，后面再写入真实值）
+    for (var i = 0; i <= 8; i++) { if (m[8][i] === null) m[8][i] = 0; if (m[i][8] === null) m[i][8] = 0; }
+    for (var i = 0; i < 8; i++) { if (m[8][size - 1 - i] === null) m[8][size - 1 - i] = 0; if (m[size - 1 - i][8] === null) m[size - 1 - i][8] = 0; }
+    m[size - 8][8] = 1;
+    if (ver >= 7) {                          // 版本信息
+      var vb = VERSION_INFO[ver];
+      for (var i = 0; i < 18; i++) {
+        var bit = (vb >> i) & 1;
+        var rr = Math.floor(i / 3), ccc = i % 3;
+        m[rr][size - 11 + ccc] = bit;
+        m[size - 11 + ccc][rr] = bit;
+      }
+    }
+
+    // 4) 数据区：两列一组蛇形填充，掩码 0（(行+列) 为偶数时取反）
+    var row = size - 1, inc = -1, bitIdx = 7, byteIdx = 0;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      while (true) {
+        for (var c2 = 0; c2 < 2; c2++) {
+          var cc2 = col - c2;
+          if (m[row][cc2] === null) {
+            var dark = 0;
+            if (byteIdx < finalCw.length) dark = (finalCw[byteIdx] >>> bitIdx) & 1;
+            if ((row + cc2) % 2 === 0) dark ^= 1;
+            m[row][cc2] = dark;
+            bitIdx--;
+            if (bitIdx === -1) { byteIdx++; bitIdx = 7; }
+          }
+        }
+        row += inc;
+        if (row < 0 || row >= size) { row -= inc; inc = -inc; break; }
+      }
+    }
+
+    // 5) 写入格式信息（纠错等级 M = 00，掩码 0）
+    var fmt = formatInfo(0, 0);
+    for (var i = 0; i < 15; i++) {
+      var mod = (fmt >> i) & 1;
+      if (i < 6) m[i][8] = mod;
+      else if (i < 8) m[i + 1][8] = mod;
+      else m[size - 15 + i][8] = mod;
+      if (i < 8) m[8][size - 1 - i] = mod;
+      else if (i === 8) m[8][7] = mod;
+      else m[8][14 - i] = mod;
+    }
+    m[size - 8][8] = 1;
+    return m;
+  }
+  return { build: build };
+})();
+
+/* ==========================================================================
+   4. 全局状态与工具函数
+   ========================================================================== */
+var SESSION_KEY = "mech_quiz_fill_session_v4";   // 答题进度（自动保存，刷新不丢）
+var BOARD_KEY   = "mech_quiz_board_v1";          // 榜单记录
+var LINK_KEY    = "mech_quiz_link_v1";           // 手动设置的活动链接
+
+var $ = function (sel) { return document.querySelector(sel); };
+var N = QUESTIONS.length;
+var TOTAL_BLANKS = QUESTIONS.reduce(function (sum, q) { return sum + ((q.blanks && q.blanks.length) || 0); }, 0);
+var PER_BLANK = TOTAL_BLANKS > 0 ? QUIZ_CONFIG.totalScore / TOTAL_BLANKS : 0;   // 每空分值
+
+var state = {
+  view: "home",
+  index: 0,
+  // 每题：null 或 { values: [各空填写内容], submitted: 是否已提交, results: [各空对错], correctCount: 答对空数 }
+  answers: new Array(N).fill(null),
+  startAt: 0,
+  finished: false,
+  result: null
+};
+var board = [];                        // 榜单数组
+
+/* 本地存储封装：隐私模式或禁用存储时也不会报错 */
+var store = {
+  get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+  });
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+function fmtScore(n) {                  // 去掉多余的小数 0（100 → "100"，2.5 → "2.5"）
+  var num = Math.round(Number(n) * 100) / 100;
+  return Number.isInteger(num) ? String(num) : String(parseFloat(num.toFixed(2)));
+}
+function fmtTime(ms) {
+  var t = Math.max(0, Math.floor(ms / 1000));
+  return pad2(Math.floor(t / 60)) + ":" + pad2(t % 60);
+}
+function timeToSec(str) {                // 把 "03:24" 转成秒；格式不对返回 null
+  var m = /^(\d{1,3})\s*[:：]\s*(\d{1,2})$/.exec(String(str || "").trim());
+  if (!m) return null;
+  var mm = parseInt(m[1], 10), ss = parseInt(m[2], 10);
+  if (ss >= 60) return null;
+  return mm * 60 + ss;
+}
+
+/* ---------- 答案判定：数字空与文字空 ---------- */
+function normStr(s) {                    // 全角转半角、统一负号、去首尾空格
+  return String(s == null ? "" : s)
+    .replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+    .replace(/\u3000/g, " ")
+    .replace(/[−–—－]/g, "-")
+    .trim();
+}
+function normText(s) {                   // 文字答案：忽略大小写、空格、直径符号 Φ、单位 mm
+  return normStr(s).toUpperCase()
+    .replace(/\s+/g, "")
+    .replace(/[ΦφØø⌀∅]/g, "")
+    .replace(/(MM|毫米)/g, "");
+}
+function parseNumeric(raw, unit) {       // 解析数字；写了 μm 会自动换算成 mm
+  var s = normStr(raw).toLowerCase().replace(/\s+/g, "");
+  if (!s) return null;
+  var hasUm = /(μm|µm|um|微米)/.test(s);
+  var hasMm = /(mm|毫米)/.test(s);
+  s = s.replace(/(μm|µm|um|微米|mm|毫米)/g, "");
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+  var val = parseFloat(s);
+  if (isNaN(val)) return null;
+  if (unit === "mm") { if (hasUm) val = val / 1000; }
+  else if (unit === "μm") { if (hasMm) val = val * 1000; }
+  return val;
+}
+function checkBlank(blank, raw) {        // 判定某一个空是否答对
+  var val = String(raw == null ? "" : raw).trim();
+  if (!val) return false;
+  var list = blank.answers || [];
+  var i;
+  if (blank.numeric) {
+    var num = parseNumeric(val, blank.unit || "");
+    if (num === null) return false;
+    for (i = 0; i < list.length; i++) {
+      var target = parseNumeric(list[i], blank.unit || "");
+      if (target === null) continue;
+      if (Math.abs(num - target) <= Math.max(1e-7, Math.abs(target) * 1e-4)) return true;
+    }
+    return false;
+  }
+  var nv = normText(val);
+  for (i = 0; i < list.length; i++) {
+    if (nv === normText(list[i])) return true;
+  }
+  return false;
+}
+function blankStandard(blank) {          // 标准答案的展示文字（前缀 + answers 第一项 + 单位）
+  var a = (blank.answers && blank.answers[0]) || "";
+  return (blank.prefix || "") + a + (blank.unit ? " " + blank.unit : "");
+}
+
+/* ==========================================================================
+   5. 初始化界面文字
+   ========================================================================== */
+function initStatic() {
+  document.title = QUIZ_CONFIG.title + " · " + QUIZ_CONFIG.titleAccent + " | 课堂互动答题";
+  $("#brandTitle").textContent = QUIZ_CONFIG.title + " · " + QUIZ_CONFIG.titleAccent;
+  $("#brandEn").textContent = QUIZ_CONFIG.brandEn;
+  $("#heroTitle").textContent = QUIZ_CONFIG.title;
+  $("#heroTitleAccent").textContent = QUIZ_CONFIG.titleAccent;
+  $("#heroIntro").textContent = QUIZ_CONFIG.intro;
+  $("#metaCount").textContent = N + " 题";
+  $("#metaTotal").textContent = fmtScore(QUIZ_CONFIG.totalScore) + " 分";
+  $("#specCount").innerHTML = N + "<small>题</small>";
+  $("#specTotal").innerHTML = fmtScore(QUIZ_CONFIG.totalScore) + "<small>分</small>";
+  $("#specTime").innerHTML = QUIZ_CONFIG.suggestMinutes + "<small>分钟</small>";
+  $("#specTypes").textContent = "填空 · 每题 " + ((QUESTIONS[0] && QUESTIONS[0].blanks) ? QUESTIONS[0].blanks.length : 0) + " 空";
+  $("#inScore").setAttribute("max", String(QUIZ_CONFIG.totalScore));
+  $("#qAll").textContent = pad2(N);
+}
+
+/* ==========================================================================
+   6. 视图切换
+   ========================================================================== */
+function showView(name) {
+  state.view = name;
+  document.body.classList.remove("qr-modal");   // 切换视图时顺带关掉二维码弹层
+  var views = document.querySelectorAll(".view");
+  for (var i = 0; i < views.length; i++) views[i].classList.toggle("active", views[i].id === "view-" + name);
+  document.body.dataset.view = name;
+  if (name === "home") syncResumeRow();
+  if (name === "board") renderBoard();
+  window.scrollTo(0, 0);
+}
+
+/* 是否有未完成的进度（用于首页显示「继续上次答题」） */
+function isUnfinished() {
+  if (state.finished || !state.startAt) return false;
+  return state.index > 0 || state.answers.some(function (a) { return !!a; });
+}
+function syncResumeRow() { $("#resumeRow").hidden = !isUnfinished(); }
+
+/* ==========================================================================
+   7. 答题流程
+   ========================================================================== */
+function saveSession() {
+  store.set(SESSION_KEY, {
+    index: state.index, answers: state.answers, startAt: state.startAt,
+    finished: state.finished, result: state.result
+  });
+}
+function loadSession() {
+  var s = store.get(SESSION_KEY);
+  if (!s || !Array.isArray(s.answers) || s.answers.length !== N) return null; // 题目数变了就丢弃旧进度
+  return s;
+}
+
+function startFresh() {                   // 重新开始一套新答题
+  state.index = 0;
+  state.answers = new Array(N).fill(null);
+  state.startAt = Date.now();
+  state.finished = false;
+  state.result = null;
+  saveSession();
+  showView("quiz");
+  renderQuestion();
+  updateTimer();
+}
+
+function resumeQuiz() {                   // 继续上次未完成的答题
+  if (!state.startAt) state.startAt = Date.now();
+  saveSession();
+  showView("quiz");
+  renderQuestion();
+  updateTimer();
+}
+
+function discardProgress() {              // 放弃未完成的进度
+  state.index = 0;
+  state.answers = new Array(N).fill(null);
+  state.startAt = 0;
+  state.finished = false;
+  state.result = null;
+  store.del(SESSION_KEY);
+  syncResumeRow();
+}
+
+/* 是否所有空都已填写（决定「提交答案」按钮能否点击） */
+function allBlanksFilled(q, ans) {
+  if (!ans || !Array.isArray(ans.values) || ans.values.length !== q.blanks.length) return false;
+  for (var i = 0; i < q.blanks.length; i++) {
+    if (String(ans.values[i] == null ? "" : ans.values[i]).trim() === "") return false;
+  }
+  return true;
+}
+function updateSubmitBtn() {
+  var q = QUESTIONS[state.index];
+  var ans = state.answers[state.index];
+  if (!ans || ans.submitted) return;
+  $("#btnSubmit").disabled = !allBlanksFilled(q, ans);
+}
+
+/* 渲染当前题目（填空行、反馈、按钮状态、进度条全部根据 state 计算） */
+var CIRCLE_NUMS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+
+function renderQuestion() {
+  var q = QUESTIONS[state.index];
+  var ans = state.answers[state.index];
+  var submitted = !!(ans && ans.submitted);
+
+  $("#qNow").textContent = pad2(state.index + 1);
+  $("#qAll").textContent = pad2(N);
+
+  // 顶部细进度条
+  var segHtml = "";
+  for (var i = 0; i < N; i++) {
+    var a = state.answers[i], cls = "seg";
+    if (a && a.submitted) cls += a.correctCount === QUESTIONS[i].blanks.length ? " ok" : " bad";
+    else if (i === state.index) cls += " cur";
+    segHtml += '<span class="' + cls + '"></span>';
+  }
+  $("#segBar").innerHTML = segHtml;
+
+  // 题号导航：点击任意题号直接跳题（白=未提交 绿=全对 黄=部分对 红=有错）
+  var navHtml = "";
+  for (var i = 0; i < N; i++) {
+    var a = state.answers[i], cls = "";
+    if (a && a.submitted) cls = a.correctCount === QUESTIONS[i].blanks.length ? "ok" : (a.correctCount === 0 ? "bad" : "mid");
+    if (i === state.index) cls += " cur";
+    navHtml += '<button type="button" data-q="' + i + '" class="' + cls + '" aria-label="跳到第 ' + (i + 1) + ' 题" aria-current="' + (i === state.index ? "true" : "false") + '">' + pad2(i + 1) + "</button>";
+  }
+  $("#qNav").innerHTML = navHtml;
+
+  // 题头信息
+  $("#qTag").textContent = q.knowledge || "知识点";
+  $("#qPts").textContent = "共 " + q.blanks.length + " 空 · 每空 " + fmtScore(PER_BLANK) + " 分";
+  $("#qText").textContent = q.question;
+
+  // 填空行
+  var html = "";
+  for (var i = 0; i < q.blanks.length; i++) {
+    var bl = q.blanks[i];
+    var val = ans && ans.values ? (ans.values[i] || "") : "";
+    var rowCls = "blank", mark = "", markCls = "blank-mark";
+    if (submitted) {
+      var ok = !!ans.results[i];
+      rowCls += ok ? " is-ok is-submitted" : " is-bad is-submitted";
+      markCls += ok ? " ok" : " bad";
+      mark = ok ? "✓ 正确" : "✗ 应为 " + blankStandard(bl);
+    }
+    var unitHtml = bl.unit ? '<span class="blank-unit">' + esc(bl.unit) + "</span>" : "";
+    var prefixHtml = bl.prefix ? '<span class="blank-prefix">' + esc(bl.prefix) + "</span>" : "";
+    var inputMode = bl.numeric ? "decimal" : "text";
+    html += '<label class="' + rowCls + '">' +
+      '<span class="blank-no">' + (CIRCLE_NUMS[i] || (i + 1)) + "</span>" +
+      '<span class="blank-label">' + esc(bl.label) + "</span>" +
+      '<span class="blank-field">' +
+        prefixHtml +
+        '<input class="blank-input" type="text" inputmode="' + inputMode + '" autocomplete="off" spellcheck="false" ' +
+          'data-b="' + i + '" value="' + esc(val) + '" placeholder="' + esc(bl.placeholder || "填写答案") + '"' + (submitted ? " disabled" : "") + ">" +
+        unitHtml +
+      "</span>" +
+      '<span class="' + markCls + '">' + esc(mark) + "</span>" +
+      "</label>";
+  }
+  $("#blankList").innerHTML = html;
+
+  // 提交后的反馈
+  var fb = $("#qFeedback");
+  if (submitted) {
+    var total = q.blanks.length;
+    var earned = Math.round(ans.correctCount * PER_BLANK * 100) / 100;
+    var kind = ans.correctCount === total ? "fb-ok" : (ans.correctCount === 0 ? "fb-bad" : "fb-mid");
+    fb.hidden = false;
+    fb.className = "feedback " + kind;
+    $("#fbIcon").textContent = ans.correctCount === total ? "✓" : (ans.correctCount === 0 ? "✗" : "!");
+    $("#fbTitle").textContent = ans.correctCount === total ? "全部正确" : (ans.correctCount === 0 ? "回答错误" : "部分正确");
+    $("#fbSub").textContent = "+" + fmtScore(earned) + " 分";
+    $("#fbAnswer").textContent = "答对 " + ans.correctCount + " / " + total + " 空";
+    $("#fbText").textContent = q.explanation || "暂无解析。";
+  } else {
+    fb.hidden = true;
+    fb.className = "feedback";
+  }
+
+  // 底部按钮状态：上一题 / 下一题始终可用（可跳题，不必先提交当前题）
+  var isLast = state.index === N - 1;
+  var btnPrev = $("#btnPrev"), btnSubmit = $("#btnSubmit"), btnNext = $("#btnNext");
+  btnPrev.disabled = state.index === 0;
+  $("#btnNextText").textContent = isLast ? "查看成绩 →" : "下一题 →";
+  btnNext.disabled = false;
+  if (submitted) {
+    btnSubmit.disabled = true;
+    $("#btnSubmitText").textContent = "已提交";
+    btnSubmit.classList.remove("btn-primary");
+    btnSubmit.classList.add("btn-ghost");
+    btnNext.classList.add("btn-primary");
+    btnNext.classList.remove("btn-ghost");
+  } else {
+    btnSubmit.disabled = !allBlanksFilled(q, ans);
+    $("#btnSubmitText").textContent = "提交答案";
+    btnSubmit.classList.add("btn-primary");
+    btnSubmit.classList.remove("btn-ghost");
+    btnNext.classList.remove("btn-primary");
+    btnNext.classList.add("btn-ghost");
+  }
+}
+
+/* 输入框内容变化：写入 state 并刷新「提交答案」按钮可用状态（不整体重绘，避免丢焦点） */
+function onBlankInput(input) {
+  if (state.view !== "quiz" || state.finished) return;
+  var q = QUESTIONS[state.index];
+  var cur = state.answers[state.index];
+  if (cur && cur.submitted) return;
+  if (!cur) {
+    cur = state.answers[state.index] = {
+      values: new Array(q.blanks.length).fill(""),
+      submitted: false, results: [], correctCount: 0
+    };
+  }
+  var b = parseInt(input.dataset.b, 10);
+  if (isNaN(b) || b < 0 || b >= q.blanks.length) return;
+  cur.values[b] = input.value;
+  saveSession();
+  updateSubmitBtn();
+}
+
+function submitAnswer() {                 // 提交本题：逐空判分并显示解析
+  if (state.view !== "quiz" || state.finished) return;
+  var q = QUESTIONS[state.index];
+  var cur = state.answers[state.index];
+  if (!cur || cur.submitted) return;
+  if (!allBlanksFilled(q, cur)) return;   // 必须把每个空都填上
+  var results = [], correctCount = 0;
+  for (var i = 0; i < q.blanks.length; i++) {
+    var ok = checkBlank(q.blanks[i], cur.values[i]);
+    results.push(ok);
+    if (ok) correctCount++;
+  }
+  cur.results = results;
+  cur.correctCount = correctCount;
+  cur.submitted = true;
+  saveSession();
+  renderQuestion();
+  var fb = $("#qFeedback");
+  if (fb && !fb.hidden && fb.scrollIntoView) {
+    setTimeout(function () { fb.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+  }
+}
+
+function goPrev() {
+  if (state.view !== "quiz" || state.index <= 0) return;
+  state.index--;
+  saveSession();
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+/* 跳到指定题目（0 起始下标）：可以任意跳题，也可以跳过没提交的题 */
+function goTo(index) {
+  if (state.view !== "quiz") return;
+  var target = parseInt(index, 10);
+  if (isNaN(target) || target < 0 || target >= N || target === state.index) return;
+  state.index = target;
+  saveSession();
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+function goNext() {
+  if (state.view !== "quiz") return;
+  if (state.index >= N - 1) { finishQuiz(); return; }   // 最后一题 → 结算
+  state.index++;
+  saveSession();
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+function finishQuiz() {                   // 交卷结算：未提交的题按 0 分计
+  if (state.view !== "quiz" || state.finished) return;
+  var pending = [];
+  for (var i = 0; i < N; i++) {
+    var a = state.answers[i];
+    if (!a || !a.submitted) pending.push(i + 1);
+  }
+  if (pending.length) {
+    var msg = "还有 " + pending.length + " 题尚未提交（第 " + pending.join("、") + " 题）。\n未提交的题按 0 分计，确定现在查看成绩吗？";
+    if (!confirm(msg)) return;
+  }
+  var elapsed = Math.max(0, Date.now() - state.startAt);
+  var correctBlanks = 0;
+  for (var i = 0; i < N; i++) {
+    var a = state.answers[i];
+    if (a && a.submitted) correctBlanks += a.correctCount || 0;
+  }
+  var score = TOTAL_BLANKS > 0 ? Math.round(QUIZ_CONFIG.totalScore * correctBlanks / TOTAL_BLANKS * 10) / 10 : 0;
+  state.finished = true;
+  state.result = {
+    score: score,
+    total: QUIZ_CONFIG.totalScore,
+    correctBlanks: correctBlanks,
+    totalBlanks: TOTAL_BLANKS,
+    elapsed: elapsed,
+    at: Date.now()
+  };
+  saveSession();
+  renderResult();
+  showView("result");
+}
+
+/* 定时器：答题页顶部实时显示用时 */
+function updateTimer() {
+  if (state.view === "quiz" && state.startAt && !state.finished) {
+    $("#timerText").textContent = fmtTime(Date.now() - state.startAt);
+  }
+}
+
+/* ==========================================================================
+   8. 成绩页渲染
+   ========================================================================== */
+function renderResult() {
+  var r = state.result;
+  if (!r) return;
+  var percent = r.total > 0 ? (r.score / r.total) * 100 : 0;
+
+  $("#resScore").textContent = fmtScore(r.score);
+  $("#resFull").textContent = fmtScore(r.total);
+  $("#resCorrect").textContent = r.correctBlanks + " / " + r.totalBlanks;
+  $("#resTime").textContent = fmtTime(r.elapsed);
+  $("#resRate").textContent = Math.round(percent) + "%";
+
+  // 按正确率匹配评价文案（配置里从高到低排列）
+  var ev = QUIZ_CONFIG.evaluations[QUIZ_CONFIG.evaluations.length - 1];
+  for (var i = 0; i < QUIZ_CONFIG.evaluations.length; i++) {
+    if (percent >= QUIZ_CONFIG.evaluations[i].min) { ev = QUIZ_CONFIG.evaluations[i]; break; }
+  }
+  $("#resGrade").textContent = ev.title;
+  $("#resComment").textContent = ev.text;
+
+  // 逐题回顾：显示每题答对几个空、标准答案、错空情况
+  $("#reviewSum").textContent = "答对 " + r.correctBlanks + " / " + r.totalBlanks + " 空";
+  var html = "";
+  for (var i = 0; i < N; i++) {
+    var q = QUESTIONS[i];
+    var a = state.answers[i];
+    var total = q.blanks.length;
+    var cc = (a && a.submitted) ? a.correctCount : 0;
+    var cls = cc === total ? "ok" : (cc === 0 ? "bad" : "mid");
+    var statusText = (a && a.submitted) ? (cc === total ? "✓ 全对 " : "✗ 答对 ") + cc + " / " + total + " 空" : "✗ 未作答";
+
+    // 标准答案串
+    var stdParts = [];
+    for (var b = 0; b < total; b++) {
+      stdParts.push(CIRCLE_NUMS[b] + " " + q.blanks[b].label + " = " + blankStandard(q.blanks[b]));
+    }
+    // 错空情况
+    var wrongParts = [];
+    if (a && a.submitted) {
+      for (var b = 0; b < total; b++) {
+        if (!a.results[b]) {
+          var uv = String(a.values[b] == null ? "" : a.values[b]).trim() || "（空）";
+          wrongParts.push(CIRCLE_NUMS[b] + " 你填「" + uv + "」");
+        }
+      }
+    }
+    html += '<li class="' + cls + '">' +
+      '<span class="rv-no">' + pad2(i + 1) + "</span>" +
+      '<div class="rv-body">' +
+        '<p class="rv-q">' + esc(q.question) + "</p>" +
+        '<div class="rv-meta">' +
+          '<span class="' + cls + '">' + statusText + "</span>" +
+          "<span>标准答案：" + esc(stdParts.join("；")) + "</span>" +
+          (wrongParts.length ? '<span class="' + cls + '">错空：' + esc(wrongParts.join("；")) + "</span>" : "") +
+        "</div>" +
+      "</div></li>";
+  }
+  $("#reviewList").innerHTML = html;
+}
+
+/* ==========================================================================
+   9. 榜单页（主持人在大屏端手动录入，自动排序）
+   ========================================================================== */
+function renderBoard() {
+  var listEl = $("#boardList");
+  var sorted = board.slice().sort(function (a, b) {
+    if (b.score !== a.score) return b.score - a.score;                    // 先按得分从高到低
+    var ta = timeToSec(a.time), tb = timeToSec(b.time);
+    ta = ta == null ? 999999 : ta;                                        // 同分时用时短的排前面
+    tb = tb == null ? 999999 : tb;
+    if (ta !== tb) return ta - tb;
+    return String(a.id).localeCompare(String(b.id));
+  });
+
+  if (!sorted.length) {
+    var narrow = window.matchMedia("(max-width: 1020px)").matches;
+    listEl.innerHTML = '<div class="board-empty"><b>榜单暂无记录</b>' +
+      (narrow ? "榜单由主持人在大屏端录入。请先完成答题，再把成绩页截图发给主持人。"
+              : "学生提交后截图报分，主持人用上方表单录入姓名与分数，榜单会自动排序。") +
+      "</div>";
+    return;
+  }
+
+  var html = '<div class="board-row board-row-head"><span>名次</span><span>姓名 / 昵称</span><span>得分</span><span>用时</span><span>操作</span></div>';
+  for (var i = 0; i < sorted.length; i++) {
+    var it = sorted[i];
+    var cls = i < 3 ? " top" + (i + 1) : "";
+    html += '<div class="board-row' + cls + '">' +
+      '<span class="rank">' + pad2(i + 1) + "</span>" +
+      '<span class="who">' + esc(it.name) + "</span>" +
+      '<span class="score">' + fmtScore(it.score) + "<small>分</small></span>" +
+      '<span class="time">' + (it.time ? esc(it.time) : "—") + "</span>" +
+      '<button type="button" class="del" data-id="' + esc(it.id) + '" title="删除这条记录">删除</button>' +
+      "</div>";
+  }
+  listEl.innerHTML = html;
+}
+
+/* ==========================================================================
+   10. 二维码面板
+   ========================================================================== */
+function resolveActivityUrl() {
+  // 优先级：配置里写死的网址 > 本机保存的自定义网址 > 当前网页地址（仅 http/https 可用）
+  if (QUIZ_CONFIG.activityUrl) return QUIZ_CONFIG.activityUrl;
+  var custom = store.get(LINK_KEY);
+  if (custom && typeof custom === "string" && custom.trim()) return custom.trim();
+  if (location.protocol === "http:" || location.protocol === "https:") return location.href;
+  return "";
+}
+
+function drawQR(el, text) {               // 把二维码矩阵画成 SVG
+  var m = QRGen.build(text);
+  var n = m.length, quiet = 4, total = n + quiet * 2;
+  var d = "";
+  for (var r = 0; r < n; r++) {
+    var c = 0;
+    while (c < n) {
+      if (m[r][c]) {
+        var start = c;
+        while (c < n && m[r][c]) c++;
+        d += "M" + (start + quiet) + " " + (r + quiet) + "h" + (c - start) + "v1h-" + (c - start) + "z";
+      } else c++;
+    }
+  }
+  el.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + " " + total +
+    '" shape-rendering="crispEdges" role="img" aria-label="活动二维码">' +
+    '<rect width="' + total + '" height="' + total + '" fill="#ffffff"/>' +
+    '<path d="' + d + '" fill="#101418"/></svg>';
+}
+
+function renderQrCard() {
+  var codeEl = $("#qrCode"), frame = $("#qrFrame"), urlEl = $("#qrUrlText");
+  var tipEl = $("#qrTip"), missingEl = $("#qrMissing"), formEl = $("#qrForm");
+  var editBtn = $("#btnEditUrl"), copyBtn = $("#btnCopyUrl");
+  var url = resolveActivityUrl();
+  $("#qrErr").textContent = "";
+
+  if (!url) {                             // 本地文件打开且没有填写链接
+    frame.classList.add("is-empty");
+    codeEl.innerHTML = '<div class="qr-empty"><span>NO LINK</span><b>待设置活动链接</b><i>粘贴活动网址后生成二维码</i></div>';
+    urlEl.textContent = "尚未设置活动链接";
+    tipEl.hidden = true; missingEl.hidden = false; formEl.hidden = false; editBtn.hidden = true;
+    copyBtn.disabled = true;
+    return;
+  }
+
+  try {
+    drawQR(codeEl, url);
+  } catch (e) {                           // 网址超过 213 字节
+    frame.classList.add("is-empty");
+    codeEl.innerHTML = '<div class="qr-empty"><span>TOO LONG</span><b>链接过长</b><i>请改用短链接再试</i></div>';
+    urlEl.textContent = url;
+    tipEl.hidden = true; missingEl.hidden = true; formEl.hidden = false; editBtn.hidden = true;
+    copyBtn.disabled = true;
+    return;
+  }
+
+  frame.classList.remove("is-empty");
+  urlEl.textContent = url;
+  urlEl.title = url;
+  tipEl.hidden = false; missingEl.hidden = true; formEl.hidden = true; editBtn.hidden = false;
+  copyBtn.disabled = false;
+}
+
+function copyActivityUrl() {
+  var url = resolveActivityUrl();
+  if (!url) return;
+  var done = function () {
+    var btn = $("#btnCopyUrl"), old = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    setTimeout(function () { btn.textContent = old; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url); done(); });
+  } else {
+    fallbackCopy(url);
+    done();
+  }
+}
+function fallbackCopy(text) {              // 旧浏览器 / file:// 下的复制兜底
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  } catch (e) {}
+}
+
+/* ==========================================================================
+   11. 事件绑定
+   ========================================================================== */
+function bindEvents() {
+  // —— 首页 ——
+  $("#btnStart").addEventListener("click", function () {
+    if (isUnfinished() && !confirm("检测到上次未完成的答题记录。重新开始将清空上次进度，是否继续？")) return;
+    startFresh();
+  });
+  $("#btnResume").addEventListener("click", resumeQuiz);
+  $("#btnDiscard").addEventListener("click", function () {
+    if (!confirm("确定放弃上次未完成的答题进度吗？")) return;
+    discardProgress();
+  });
+  $("#btnBoardHome").addEventListener("click", function () { showView("board"); });
+
+  // —— 题号导航：点任意题号直接跳题 ——
+  $("#qNav").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-q]");
+    if (!btn) return;
+    goTo(btn.dataset.q);
+  });
+
+  // —— 答题页：填空输入 ——
+  $("#btnFinish").addEventListener("click", finishQuiz);
+  $("#blankList").addEventListener("input", function (e) {
+    var input = e.target.closest(".blank-input");
+    if (!input) return;
+    onBlankInput(input);
+  });
+  $("#blankList").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (state.finished) return;
+    var cur = state.answers[state.index];
+    if (cur && cur.submitted) goNext();
+    else submitAnswer();
+  });
+  $("#btnPrev").addEventListener("click", goPrev);
+  $("#btnSubmit").addEventListener("click", submitAnswer);
+  $("#btnNext").addEventListener("click", goNext);
+  $("#btnQuit").addEventListener("click", function () {
+    showView("home");
+  });
+
+  // —— 成绩页 ——
+  $("#btnToBoard").addEventListener("click", function () { showView("board"); });
+  $("#btnRetry").addEventListener("click", function () { startFresh(); });
+  $("#btnHomeFromRes").addEventListener("click", function () { showView("home"); });
+
+  // —— 榜单页 ——
+  $("#btnBoardBack").addEventListener("click", function () { showView("home"); });
+  $("#entryForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nameEl = $("#inName"), scoreEl = $("#inScore"), timeEl = $("#inTime");
+    var name = nameEl.value.trim().slice(0, 12);
+    var score = parseFloat(scoreEl.value);
+    if (!name) { nameEl.focus(); return; }
+    if (isNaN(score) || score < 0 || score > QUIZ_CONFIG.totalScore) {
+      alert("得分请填写 0 ~ " + fmtScore(QUIZ_CONFIG.totalScore) + " 之间的数字。");
+      scoreEl.focus();
+      return;
+    }
+    var time = timeEl.value.trim();
+    if (time) {
+      var sec = timeToSec(time);
+      if (sec == null) {
+        alert("用时格式请写成「分:秒」，例如 03:24；也可以留空。");
+        timeEl.focus();
+        return;
+      }
+      time = fmtTime(sec * 1000);
+    }
+    board.push({
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      name: name, score: Math.round(score * 10) / 10, time: time
+    });
+    store.set(BOARD_KEY, board);
+    e.target.reset();
+    renderBoard();
+    nameEl.focus();
+  });
+  $("#boardList").addEventListener("click", function (e) {
+    var btn = e.target.closest(".del");
+    if (!btn) return;
+    board = board.filter(function (it) { return String(it.id) !== btn.dataset.id; });
+    store.set(BOARD_KEY, board);
+    renderBoard();
+  });
+  $("#btnClearBoard").addEventListener("click", function () {
+    if (!board.length) return;
+    if (!confirm("确定清空全部榜单记录吗？此操作不可恢复。")) return;
+    board = [];
+    store.set(BOARD_KEY, board);
+    renderBoard();
+  });
+
+  // —— 二维码面板 ——
+  $("#btnQrOpen").addEventListener("click", function () {
+    document.body.classList.add("qr-modal");
+    renderQrCard();                       // 打开时刷新一次链接与二维码
+  });
+  $("#btnQrClose").addEventListener("click", function () {
+    document.body.classList.remove("qr-modal");
+  });
+  $(".side").addEventListener("click", function (e) {   // 点击弹层深色背景处也可关闭
+    if (e.target === this) document.body.classList.remove("qr-modal");
+  });
+  $("#btnEditUrl").addEventListener("click", function () {
+    var form = $("#qrForm"), input = $("#qrInput");
+    input.value = resolveActivityUrl();
+    $("#qrErr").textContent = "";
+    form.hidden = false;
+    $("#btnEditUrl").hidden = true;
+    input.focus();
+    input.select();
+  });
+  $("#qrForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = $("#qrInput"), errEl = $("#qrErr");
+    var v = input.value.trim();
+    errEl.textContent = "";
+    if (!v) {                               // 留空：清除自定义链接，回到自动识别
+      store.del(LINK_KEY);
+      renderQrCard();
+      return;
+    }
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(v)) v = "https://" + v;   // 没写协议时自动补 https://
+    try {
+      var u = new URL(v);
+      if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("protocol");
+      v = u.href;
+    } catch (err) {
+      errEl.textContent = "网址格式不正确，请填写以 http:// 或 https:// 开头的完整网址。";
+      return;
+    }
+    store.set(LINK_KEY, v);
+    input.value = v;
+    renderQrCard();
+  });
+  $("#btnCopyUrl").addEventListener("click", copyActivityUrl);
+
+  // —— 键盘快捷键（大屏 / 电脑端；输入框内的按键由上面的输入框事件处理）——
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.body.classList.contains("qr-modal")) {
+      document.body.classList.remove("qr-modal");
+      return;
+    }
+    if (document.body.classList.contains("qr-modal")) return;
+    if (state.view !== "quiz" || state.finished) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+    var ans = state.answers[state.index];
+    var submitted = !!(ans && ans.submitted);
+
+    if (e.key === "Enter") {
+      // 焦点在答题页的按钮上时，交给按钮原生的回车点击，避免和这里重复触发
+      if (tag === "BUTTON" && e.target && e.target.closest && e.target.closest("#view-quiz")) return;
+      e.preventDefault();
+      if (!submitted) submitAnswer();
+      else goNext();
+      return;
+    }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goPrev(); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); goNext(); return; }
+  });
+
+  // 窗口宽度变化时刷新榜单空状态文案
+  window.addEventListener("resize", function () {
+    if (state.view === "board") renderBoard();
+  });
+}
+
+/* ==========================================================================
+   12. 启动
+   ========================================================================== */
+function init() {
+  initStatic();
+
+  // 恢复上次进度（题目数量变了会自动丢弃）
+  var saved = loadSession();
+  if (saved) {
+    state.index = Math.min(Math.max(0, saved.index | 0), N - 1);
+    state.answers = saved.answers;
+    state.startAt = saved.startAt || 0;
+    state.finished = !!saved.finished;
+    state.result = saved.result || null;
+  }
+
+  // 读取榜单
+  var b = store.get(BOARD_KEY);
+  board = Array.isArray(b) ? b : [];
+
+  bindEvents();
+  renderQrCard();
+  showView("home");
+
+  setInterval(updateTimer, 500);
+}
+
+init();
+</script>
+</body>
+</html>
