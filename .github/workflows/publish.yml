@@ -1,0 +1,51 @@
+name: publish-quiz
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch page from published source and clean platform tags
+        run: |
+          curl -fsSL --retry 3 "https://vcn6lv69rdze.doubao.link/app/app_17m5h1asmcm" -o raw.html
+          python3 - <<'PY'
+          import re
+          s = open('raw.html', encoding='utf-8').read()
+          # 去掉平台注入的属性与标签
+          s = re.sub(r'\sdata-inspector-id="[^"]*"', '', s)
+          s = re.sub(r'<base[^>]*>', '', s, flags=re.I)
+          def drop_scripts(m):
+              tag = m.group(0)
+              bad = any(k in tag.lower() for k in ('ibytedapm', 'bytescm', 'miaoda', 'slardar', 'comment.doubao', 'comment.feishu', 'lark.miaoda'))
+              return '' if bad else tag
+          s = re.sub(r'<script\b[^>]*>.*?</script>', drop_scripts, s, flags=re.S | re.I)
+          s = re.sub(r'<iframe[^>]*miaoda-html-comment[^>]*>\s*</iframe>', '', s, flags=re.S | re.I)
+          s = re.sub(r'<iframe[^>]*(doubao|miaoda|feishu)[^>]*>\s*</iframe>', '', s, flags=re.S | re.I)
+          s = re.sub(r'<link[^>]*(miaoda|doubao\.link|feishu\.link)[^>]*>', '', s, flags=re.I)
+          # 把活动网址从豆包域名换成 GitHub Pages 地址，二维码指向本站
+          s = s.replace('https://vcn6lv69rdze.doubao.link/app/app_17m5h1asmcm', 'https://chenmin-cxc.github.io/')
+          assert '极限与配合' in s and 'QRGen' in s and 'chenmin-cxc.github.io' in s
+          open('index.html', 'w', encoding='utf-8').write(s)
+          print('cleaned bytes:', len(s))
+          PY
+
+      - name: Commit index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "Publish quiz page"
+            git push
+          fi
